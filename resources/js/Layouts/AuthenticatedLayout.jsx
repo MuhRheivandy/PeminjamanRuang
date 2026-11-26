@@ -137,8 +137,8 @@ export default function AuthenticatedLayout({ header, children }) {
                 <div className="dashboard-nav-frame">
                     <Link
                         className="dashboard-brand"
-                        href={route('dashboard')}
-                        aria-label="Kembali ke dashboard RuangKampus"
+                        href={route('buildings.index')}
+                        aria-label="Kembali ke pilihan gedung RuangKampus"
                     >
                         <span className="dashboard-brand-mark">R</span>
                         <span>RuangKampus</span>

@@ -1,5 +1,5 @@
 .rk-buildings { --card-w: min(580px, 72vw); --card-h: calc(var(--card-w) / 1.5); color:#f1f1f3; font-weight:400; width:100%; margin-top:95px; }
-.rk-buildings-stage { position:relative; height:calc(var(--card-h) + 170px); overflow:visible; perspective:1200px; touch-action:pan-y; cursor:grab; }
+.rk-buildings-stage { position:relative; height:calc(var(--card-h) + 170px); overflow:visible; perspective:1200px; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
 .rk-buildings-stage:active { cursor:grabbing; }
 .rk-building-slide { position:absolute; top:50%; left:50%; width:var(--card-w); height:var(--card-h); transform:translate(-50%,-50%) translateX(calc(var(--offset) * var(--card-w) * .72 + var(--drag))) translateY(16px) scale(.82); opacity:.58; filter:brightness(.82); transition:transform 420ms cubic-bezier(.22,.7,.2,1),opacity 350ms,filter 350ms; }
 .rk-buildings-stage.is-dragging .rk-building-slide { transition:none; }
@@ -17,7 +17,6 @@
 .rk-buildings-controls button { color:inherit; background:#ffffff0d; border:1px solid #ffffff26; border-radius:999px; min-width:44px; min-height:44px; cursor:pointer; font:inherit; }
 .rk-buildings-controls button:disabled { opacity:.35; cursor:default; }
 .rk-buildings :focus-visible { outline:2px solid #d4dfff; outline-offset:4px; }
-.rk-buildings-announcement { text-align:center; color:#b9b9c4; font-size:13px; margin:18px 0 0; }
 .rk-buildings-empty { text-align:center; padding:32px; }
 @media(min-width:1100px) { .rk-building-slide { transform:translate(-50%,-50%) translateX(calc(var(--offset) * var(--card-w) * .87 + var(--drag))) translateY(16px) scale(.68); } .rk-building-slide.is-active { transform:translate(-50%,-50%) translateX(var(--drag)) scale(1); } }
 @media(max-width:600px) { .rk-buildings { --card-w:84vw; --card-h:calc(var(--card-w) / 1.22); margin-top:35px; } .rk-buildings-stage { height:calc(var(--card-h) + 120px); } .rk-building-slide { transform:translate(-50%,-50%) translateX(calc(var(--offset) * var(--card-w) * .8 + var(--drag))) translateY(12px) scale(.85); } .rk-building-header,.rk-building-footer { font-size:11px; gap:6px; } .rk-building-identity p { font-size:12px; } .rk-building-footer { margin-top:18px; } .rk-buildings-controls { gap:24px; } }

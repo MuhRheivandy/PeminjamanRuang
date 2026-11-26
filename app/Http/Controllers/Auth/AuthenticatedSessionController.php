@@ -33,7 +33,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->route(
+            $request->user()->isAdmin() ? 'admin.dashboard' : 'buildings.index'
+        );
     }
 
     /**

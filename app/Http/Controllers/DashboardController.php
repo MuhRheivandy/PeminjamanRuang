@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Booking;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -14,8 +12,6 @@ class DashboardController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        return Inertia::render('Dashboard', [
-            'recent' => Booking::with('room.building')->where('user_id', $request->user()->id)->latest()->take(4)->get(),
-        ]);
+        return redirect()->route('buildings.index');
     }
 }

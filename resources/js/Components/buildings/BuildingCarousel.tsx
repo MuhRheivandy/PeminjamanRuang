@@ -9,6 +9,7 @@ export default function BuildingCarousel({ buildings }: { buildings: Building[] 
   const [reduced, setReduced] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [dragX, setDragX] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
   const suppressClick = useRef(false);
   const count = buildings.length;
@@ -29,6 +30,33 @@ export default function BuildingCarousel({ buildings }: { buildings: Building[] 
   const go = (delta: number) => {
     if (count > 1) setSelectedId(buildings[(index + delta + count) % count].id);
   };
+  const settle = (pointerId: number, clientX: number, cancelled = false) => {
+    const g = gesture.current;
+    if (!g || g.id !== pointerId) return;
+    if (!cancelled && g.horizontal && Math.abs(clientX - g.x) >= 45) go(clientX < g.x ? 1 : -1);
+    gesture.current = null;
+    setDragging(false);
+    setDragX(0);
+    const stage = stageRef.current;
+    if (stage?.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);
+  };
+  useEffect(() => {
+    const up = (e: globalThis.PointerEvent) => settle(e.pointerId, e.clientX);
+    const cancel = (e: globalThis.PointerEvent) => settle(e.pointerId, e.clientX, true);
+    const reset = () => {
+      gesture.current = null;
+      setDragging(false);
+      setDragX(0);
+    };
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', cancel, true);
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', cancel, true);
+      window.removeEventListener('blur', reset);
+    };
+  }, [buildings, count, index]);
   const down = (e: PointerEvent<HTMLDivElement>) => {
     suppressClick.current = false;
     if (!e.isPrimary || e.button !== 0 || count < 2) return;
@@ -42,29 +70,22 @@ export default function BuildingCarousel({ buildings }: { buildings: Building[] 
     if (!g.horizontal && Math.abs(y) > 10 && Math.abs(y) > Math.abs(x)) { gesture.current = null; return; }
     if (!g.horizontal && Math.abs(x) > 8 && Math.abs(x) > Math.abs(y)) {
       g.horizontal = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
       setDragging(true);
       suppressClick.current = true;
     }
     if (g.horizontal) setDragX(Math.max(-110, Math.min(110, x)));
   };
-  const finish = (e: PointerEvent<HTMLDivElement>, cancelled = false) => {
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId) return;
-    if (!cancelled && g.horizontal && Math.abs(e.clientX - g.x) >= 45) go(e.clientX < g.x ? 1 : -1);
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-    gesture.current = null; setDragging(false); setDragX(0);
-  };
   if (!active) return <p className="rk-buildings-empty">Belum ada gedung yang tersedia.</p>;
   return (
     <section className="rk-buildings" aria-label="Pilihan gedung" aria-roledescription="carousel"
       data-active-building={String(active.id)} data-active-index={index}>
-      <div className={`rk-buildings-stage${dragging ? ' is-dragging' : ''}`} tabIndex={0} aria-label="Gunakan panah kiri atau kanan untuk memilih gedung"
+      <div ref={stageRef} className={`rk-buildings-stage${dragging ? ' is-dragging' : ''}`} tabIndex={0} aria-label="Gunakan panah kiri atau kanan untuk memilih gedung"
         onKeyDown={e => {
           if ((e.target as HTMLElement).closest('a,button,input,textarea,select')) return;
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(e.key === 'ArrowLeft' ? -1 : 1); }
-        }} onPointerDown={down} onPointerMove={move} onPointerUp={e => finish(e)}
-        onPointerCancel={e => finish(e, true)}
+        }} onPointerDown={down} onPointerMove={move} onPointerUp={e => settle(e.pointerId, e.clientX)}
+        onPointerCancel={e => settle(e.pointerId, e.clientX, true)}
         onClickCapture={e => { if (suppressClick.current) { e.preventDefault(); e.stopPropagation(); suppressClick.current = false; } }}>
         {buildings.map((building, i) => {
           let offset = (i - index + count) % count;
@@ -97,7 +118,7 @@ export default function BuildingCarousel({ buildings }: { buildings: Building[] 
         <button type="button" onClick={() => go(-1)} disabled={count < 2} aria-label="Gedung sebelumnya">←</button>
         <button type="button" onClick={() => go(1)} disabled={count < 2} aria-label="Gedung berikutnya">→</button>
       </div>
-      <p className="rk-buildings-announcement" aria-live="polite" aria-atomic="true">{active.name} · {index + 1} dari {count} gedung</p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{active.name} · {index + 1} dari {count} gedung</p>
     </section>
   );
 }
