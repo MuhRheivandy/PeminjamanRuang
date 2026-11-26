@@ -1,0 +1,300 @@
+.borrower-shell {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    overflow-x: clip;
+    background: #030303;
+    color: #f4f4f5;
+}
+
+.dashboard-grid-scan,
+.dashboard-video-shade {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.borrower-shell > .grid-scan.dashboard-grid-scan {
+    z-index: -3;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .64;
+    pointer-events: none;
+}
+
+.dashboard-video-shade {
+    z-index: -2;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, .04), rgba(0, 0, 0, .18)),
+        radial-gradient(circle at center, transparent 0, rgba(0, 0, 0, .03) 58%, rgba(0, 0, 0, .25) 100%);
+}
+
+.dashboard-topbar {
+    position: sticky;
+    z-index: 60;
+    top: 0;
+    padding: 18px 0 0;
+    pointer-events: none;
+}
+
+.dashboard-nav-frame {
+    position: relative;
+    display: grid;
+    width: min(1040px, calc(100% - 32px));
+    min-height: 66px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    margin: 0 auto;
+    border: 1px solid rgba(255, 255, 255, .13);
+    border-radius: 999px;
+    background: rgba(12, 12, 12, .58);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .11),
+        0 22px 55px -22px rgba(0, 0, 0, .9);
+    padding: 7px 9px 7px 12px;
+    backdrop-filter: blur(24px) saturate(1.25);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+    pointer-events: auto;
+}
+
+.dashboard-nav-frame::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg, rgba(255, 255, 255, .055), transparent 34%, transparent 72%, rgba(255, 255, 255, .025));
+    content: '';
+    pointer-events: none;
+}
+
+.dashboard-brand,
+.dashboard-logout {
+    position: relative;
+    z-index: 4;
+}
+
+.dashboard-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, .9);
+    font-size: .9rem;
+    letter-spacing: -.01em;
+}
+
+.dashboard-brand-mark {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+.ruangkampus-nav {
+    z-index: 3;
+    justify-self: center;
+    isolation: isolate;
+}
+
+.ruangkampus-nav .gooey-nav__link {
+    font-weight: 400;
+}
+
+.dashboard-logout {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .11);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .055);
+    color: rgba(255, 255, 255, .68);
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.dashboard-logout:hover {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.dashboard-logout svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dashboard-brand:focus-visible,
+.dashboard-logout:focus-visible {
+    border-radius: 999px;
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+.borrower-content {
+    position: relative;
+    z-index: 1;
+    padding-top: 46px;
+    padding-bottom: 72px;
+}
+
+.borrower-shell .glass {
+    border-color: rgba(255, 255, 255, .11);
+    background: linear-gradient(145deg, rgba(22, 22, 22, .78), rgba(8, 8, 8, .64));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .08),
+        0 24px 70px -34px rgba(0, 0, 0, .95);
+    backdrop-filter: blur(22px) saturate(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+}
+
+.borrower-shell .title-xl,
+.borrower-shell .title-lg,
+.borrower-shell h1,
+.borrower-shell h2,
+.borrower-shell h3,
+.borrower-shell td {
+    color: #f5f5f5;
+}
+
+.borrower-shell .muted,
+.borrower-shell .table th {
+    color: rgba(244, 244, 245, .59);
+}
+
+.borrower-shell .eyebrow {
+    color: rgba(255, 255, 255, .58);
+}
+
+.borrower-shell .btn-primary {
+    border-color: rgba(255, 255, 255, .75);
+    background: #ededed;
+    color: #111;
+}
+
+.borrower-shell .btn-primary:hover {
+    background: #fff;
+}
+
+.borrower-shell .btn-soft,
+.borrower-shell .btn-light {
+    border-color: rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .075);
+    color: rgba(255, 255, 255, .88);
+}
+
+.borrower-shell .btn-soft:hover,
+.borrower-shell .btn-light:hover {
+    background: rgba(255, 255, 255, .13);
+}
+
+.borrower-shell .pill {
+    background: rgba(255, 255, 255, .09);
+    color: rgba(255, 255, 255, .75);
+}
+
+.borrower-shell .table th,
+.borrower-shell .table td {
+    border-bottom-color: rgba(255, 255, 255, .09);
+}
+
+.borrower-shell .input {
+    border-color: rgba(255, 255, 255, .13);
+    background: rgba(0, 0, 0, .52);
+    color: #fff;
+}
+
+.borrower-shell .input::placeholder {
+    color: rgba(255, 255, 255, .36);
+}
+
+.borrower-shell .empty > div:first-child,
+.borrower-shell .rounded-2xl.bg-\[\#edf1ff\] {
+    background: rgba(255, 255, 255, .09);
+    color: #fff;
+}
+
+.borrower-shell .flash {
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .dashboard-topbar {
+        padding-top: 10px;
+    }
+
+    .dashboard-nav-frame {
+        width: calc(100% - 16px);
+        min-height: 94px;
+        grid-template-columns: auto 1fr auto;
+        grid-template-rows: 36px auto;
+        gap: 4px 8px;
+        border-radius: 28px;
+        padding: 6px 8px 8px;
+    }
+
+    .dashboard-brand {
+        gap: 0;
+    }
+
+    .dashboard-brand > span:last-child {
+        display: none;
+    }
+
+    .dashboard-brand-mark,
+    .dashboard-logout {
+        width: 36px;
+        height: 36px;
+    }
+
+    .dashboard-brand {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .dashboard-logout {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .ruangkampus-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        --gn-gap: 1px;
+        --gn-font: 12.5px;
+        --gn-x: 11px;
+        --gn-y: 7px;
+    }
+
+    .borrower-content {
+        padding-top: 32px;
+        padding-bottom: 48px;
+    }
+}
+
+@media (max-width: 370px) {
+    .ruangkampus-nav {
+        --gn-font: 12px;
+        --gn-x: 7px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .borrower-shell > .grid-scan.dashboard-grid-scan {
+        opacity: .48;
+    }
+}

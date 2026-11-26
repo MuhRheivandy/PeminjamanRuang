@@ -1,0 +1,24 @@
+import BuildingCarousel from '@/Components/buildings/BuildingCarousel';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head } from '@inertiajs/react';
+import { useMemo } from 'react';
+
+export default function Buildings({ buildings = [] }) {
+    const items = useMemo(
+        () =>
+            buildings.map((building) => ({
+                id: building.id,
+                name: building.name,
+                roomCount: building.rooms_count,
+                description: building.description,
+                href: route('buildings.show', building.slug),
+            })),
+        [buildings],
+    );
+    return (
+        <AuthenticatedLayout>
+            <Head title="Gedung" />
+            <BuildingCarousel buildings={items} />
+        </AuthenticatedLayout>
+    );
+}
