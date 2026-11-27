@@ -901,7 +901,17 @@ export const GridScan = ({
       return { u, v, inside: u >= 0 && u <= 1 && v >= 0 && v <= 1 };
     };
 
+    const isIgnoredTarget = (event: Event) =>
+      event.target instanceof Element && Boolean(event.target.closest('[data-grid-scan-ignore]'));
+
     const onPointerMove = (event: PointerEvent) => {
+      if (isIgnoredTarget(event)) {
+        if (pointer.inside) {
+          pointer.inside = false;
+          wake();
+        }
+        return;
+      }
       const s = settingsRef.current;
       const { u, v, inside } = locate(event);
       pointer.x = u;
@@ -924,6 +934,7 @@ export const GridScan = ({
     };
 
     const onPointerDown = (event: PointerEvent) => {
+      if (isIgnoredTarget(event)) return;
       const s = settingsRef.current;
       const { u, v, inside } = locate(event);
       if (!inside || reduce || s.clickEffect === 'none') return;

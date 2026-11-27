@@ -1,6 +1,10 @@
+import BorderGlow from '@/Components/BorderGlow';
 import DashboardGooeyNav from '@/Components/DashboardGooeyNav';
 import GridScan from '@/Components/GridScan';
 import { Link, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+
+let hasPlayedGridIntro = false;
 
 const adminLinks = [
     ['Ringkasan', 'admin.dashboard'],
@@ -22,6 +26,13 @@ function LogoutIcon() {
 export default function AuthenticatedLayout({ header, children }) {
     const { auth, flash } = usePage().props;
     const admin = auth.user.role === 'admin';
+    const [playIntro] = useState(() => {
+        if (hasPlayedGridIntro) {
+            return false;
+        }
+        hasPlayedGridIntro = true;
+        return true;
+    });
 
     if (admin) {
         const navigation = adminLinks.map(([label, name]) => (
@@ -126,7 +137,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 enableWebcam={false}
                 showPreview={true}
                 enableGyro={false}
-                intro={true}
+                intro={playIntro}
                 lightMode={false}
                 dpr={1.25}
                 aria-hidden="true"
@@ -134,29 +145,44 @@ export default function AuthenticatedLayout({ header, children }) {
             <div className="dashboard-video-shade" aria-hidden="true" />
 
             <header className="dashboard-topbar">
-                <div className="dashboard-nav-frame">
-                    <Link
-                        className="dashboard-brand"
-                        href={route('buildings.index')}
-                        aria-label="Kembali ke pilihan gedung RuangKampus"
-                    >
-                        <span className="dashboard-brand-mark">R</span>
-                        <span>RuangKampus</span>
-                    </Link>
+                <BorderGlow
+                    className="dashboard-nav-glow"
+                    edgeSensitivity={25}
+                    glowColor="0 0 100"
+                    backgroundColor="transparent"
+                    borderRadius={999}
+                    glowRadius={36}
+                    glowIntensity={1}
+                    coneSpread={25}
+                    animated={false}
+                    fillOpacity={0}
+                    colors={['#ffffff', '#f4f4f5', '#d4d4d8']}
+                    data-grid-scan-ignore
+                >
+                    <div className="dashboard-nav-frame">
+                        <Link
+                            className="dashboard-brand"
+                            href={route('buildings.index')}
+                            aria-label="Kembali ke pilihan gedung RuangKampus"
+                        >
+                            <span className="dashboard-brand-mark">R</span>
+                            <span>RuangKampus</span>
+                        </Link>
 
-                    <DashboardGooeyNav />
+                        <DashboardGooeyNav />
 
-                    <Link
-                        as="button"
-                        method="post"
-                        href={route('logout')}
-                        className="dashboard-logout"
-                        aria-label="Keluar dari RuangKampus"
-                        title="Keluar"
-                    >
-                        <LogoutIcon />
-                    </Link>
-                </div>
+                        <Link
+                            as="button"
+                            method="post"
+                            href={route('logout')}
+                            className="dashboard-logout"
+                            aria-label="Keluar dari RuangKampus"
+                            title="Keluar"
+                        >
+                            <LogoutIcon />
+                        </Link>
+                    </div>
+                </BorderGlow>
             </header>
 
             <div className="container-app borrower-content">

@@ -1,2 +1,93 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';import {BookingTable,Empty,PageTitle} from '@/Components/UI';import {Head,Link,router} from '@inertiajs/react';
-export default function Index({bookings,filters}){return <AuthenticatedLayout><Head title="Pengajuan Saya"/><PageTitle eyebrow="Riwayat" title="Pengajuan Saya" text="Pantau status, alasan pemeriksaan, dan surat persetujuan." action={<Link className="btn btn-primary" href={route('buildings.index')}>Ajukan baru</Link>}/><div className="glass p-5"><div className="mb-5 flex flex-wrap gap-2">{[['','Semua'],['pending','Menunggu'],['approved','Disetujui'],['rejected','Ditolak'],['cancelled','Dibatalkan'],['expired','Kedaluwarsa']].map(([v,l])=><button key={l} onClick={()=>router.get(route('bookings.index'),{status:v},{preserveState:true})} className={'btn '+((filters.status||'')===v?'btn-soft':'btn-light')}>{l}</button>)}</div>{bookings.data.length?<><BookingTable items={bookings.data}/><div className="mt-5 flex gap-2">{bookings.links.map((l,i)=><Link key={i} preserveScroll className={'btn '+(l.active?'btn-soft':'btn-light')+(l.url?'':' opacity-40 pointer-events-none')} href={l.url||'#'} dangerouslySetInnerHTML={{__html:l.label}}/>)}</div></>:<Empty title="Belum ada pengajuan"/>}</div></AuthenticatedLayout>}
+import GlideSelect from '@/Components/GlideSelect';
+import { BookingTable, Empty, PageTitle } from '@/Components/UI';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head, Link, router } from '@inertiajs/react';
+
+const STATUS_OPTIONS = [
+    { value: '', label: 'Semua', tag: 'Semua' },
+    { value: 'pending', label: 'Menunggu', tag: 'Proses' },
+    { value: 'approved', label: 'Disetujui', tag: 'Aktif' },
+    { value: 'rejected', label: 'Ditolak', tag: 'Admin' },
+    { value: 'cancelled', label: 'Dibatalkan', tag: 'Batal' },
+    { value: 'expired', label: 'Kedaluwarsa', tag: 'Lewat' },
+];
+
+export default function Index({ bookings, filters }) {
+    const currentStatus = filters.status || '';
+
+    const handleStatusChange = (status) => {
+        router.get(
+            route('bookings.index'),
+            { status },
+            { preserveState: true, preserveScroll: true },
+        );
+    };
+
+    return (
+        <AuthenticatedLayout>
+            <Head title="Pengajuan Saya" />
+            <PageTitle
+                eyebrow="Riwayat"
+                title="Pengajuan Saya"
+                text="Pantau status, alasan pemeriksaan, dan surat persetujuan."
+                action={
+                    <Link
+                        className="btn btn-primary"
+                        href={route('buildings.index')}
+                    >
+                        Ajukan baru
+                    </Link>
+                }
+            />
+            <div className="glass p-5">
+                <div className="mb-5 flex items-center gap-3">
+                    <GlideSelect
+                        options={STATUS_OPTIONS}
+                        value={currentStatus}
+                        onChange={handleStatusChange}
+                        ariaLabel="Filter status pengajuan"
+                        showTags
+                        accentColor="#f5f5f5"
+                        surfaceColor="#323338"
+                        highlightColor="#4a4c54"
+                        textColor="#f5f5f5"
+                        size="lg"
+                        radius={10}
+                        menuWidth={210}
+                        placement="bottom"
+                        align="left"
+                        popDuration={180}
+                        glideDuration={220}
+                        rememberPosition
+                    />
+                </div>
+                {bookings.data.length ? (
+                    <>
+                        <BookingTable items={bookings.data} />
+                        <div className="mt-5 flex gap-2">
+                            {bookings.links.map((l, i) => (
+                                <Link
+                                    key={i}
+                                    preserveScroll
+                                    className={
+                                        'btn ' +
+                                        (l.active ? 'btn-soft' : 'btn-light') +
+                                        (l.url
+                                            ? ''
+                                            : ' pointer-events-none opacity-40')
+                                    }
+                                    href={l.url || '#'}
+                                    dangerouslySetInnerHTML={{
+                                        __html: l.label,
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </>
+                ) : (
+                    <Empty title="Belum ada pengajuan" />
+                )}
+            </div>
+        </AuthenticatedLayout>
+    );
+}
