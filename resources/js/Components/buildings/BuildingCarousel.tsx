@@ -1,5 +1,5 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import { Link } from '@inertiajs/react';
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Link, router } from '@inertiajs/react';
 import ReflectiveCard from './ReflectiveCard';
 import './BuildingCarousel.css';
 
@@ -7,6 +7,7 @@ export type Building = { id: string | number; name: string; roomCount: number; h
 export default function BuildingCarousel({ buildings }: { buildings: Building[] }) {
   const [selectedId, setSelectedId] = useState<Building['id'] | null>(null);
   const [reduced, setReduced] = useState(true);
+  const [exiting, setExiting] = useState(false);
   const count = buildings.length;
   const found = buildings.findIndex(b => b.id === selectedId);
   const index = found < 0 ? 0 : found;
@@ -23,11 +24,20 @@ export default function BuildingCarousel({ buildings }: { buildings: Building[] 
     }
   }, [buildings, selectedId]);
   const go = (delta: number) => {
-    if (count > 1) setSelectedId(buildings[(index + delta + count) % count].id);
+    if (count > 1 && !exiting) setSelectedId(buildings[(index + delta + count) % count].id);
+  };
+  const openBuilding = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || reduced) return;
+    e.preventDefault();
+    if (exiting) return;
+    setExiting(true);
+    window.setTimeout(() => {
+      router.visit(href);
+    }, 220);
   };
   if (!active) return <p className="rk-buildings-empty">Belum ada gedung yang tersedia.</p>;
   return (
-    <section className="rk-buildings" aria-label="Pilihan gedung" aria-roledescription="carousel"
+    <section className={`rk-buildings${exiting ? ' is-exiting' : ''}`} aria-label="Pilihan gedung" aria-roledescription="carousel"
       data-active-building={String(active.id)} data-active-index={index}>
       <div className="rk-buildings-stage" tabIndex={0} aria-label="Gunakan panah kiri atau kanan untuk memilih gedung"
         onKeyDown={e => {
@@ -52,7 +62,7 @@ export default function BuildingCarousel({ buildings }: { buildings: Building[] 
               </div>
               <div className="rk-building-footer">
                 <span>{String(i + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-                {current ? <Link href={building.href} prefetch className="rk-building-link">Lihat ruangan</Link>
+                {current ? <Link href={building.href} prefetch className="rk-building-link" onClick={e => openBuilding(e, building.href)}>Lihat ruangan</Link>
                   : <span aria-hidden="true">Klik untuk memilih</span>}
               </div>
             </ReflectiveCard>

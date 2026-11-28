@@ -10,7 +10,7 @@ class Booking extends Model
 
     protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'consent_at' => 'datetime', 'reviewed_at' => 'datetime', 'cancelled_at' => 'datetime'];
 
-    protected $hidden = ['signature_path', 'logo_path'];
+    protected $hidden = ['signature_path', 'logo_path', 'ktm_path'];
 
     protected $appends = ['display_status'];
 

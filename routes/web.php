@@ -51,6 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pengajuan/{booking}', [BookingController::class, 'update'])->name('bookings.update');
     Route::post('/pengajuan/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
     Route::get('/pengajuan/{booking}/signature', [BookingController::class, 'signature'])->name('bookings.signature');
-    Route::get('/pengajuan/{booking}/surat',[BookingController::class, 'letter'])->name('bookings.letter');
+    Route::get('/pengajuan/{booking}/ktm', [BookingController::class, 'ktm'])->name('bookings.ktm');
+    Route::get('/pengajuan/{booking}/surat', [BookingController::class, 'letter'])->name('bookings.letter');
 });
 require __DIR__.'/auth.php';

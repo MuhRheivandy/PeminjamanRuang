@@ -144,8 +144,12 @@ export default function Room({ room, date, schedule }) {
     });
     const [modalOpen, setModalOpen] = useState(false);
     const [step, setStep] = useState(1);
+    const [sigMode, setSigMode] = useState('draw');
+    const [sigConfirmed, setSigConfirmed] = useState(false);
+    const [sigUploadPreview, setSigUploadPreview] = useState('');
     const canvasRef = useRef(null);
     const drawingRef = useRef(false);
+    const hasInkRef = useRef(false);
 
     const { data, setData, post, processing, errors, clearErrors, transform } =
         useForm({
@@ -160,6 +164,7 @@ export default function Room({ room, date, schedule }) {
             identity_number: user.identity_number || '',
             phone: user.phone || '',
             organizer_name: '',
+            ktm: null,
             logo: null,
             signature: null,
             signature_data: '',
@@ -175,6 +180,7 @@ export default function Room({ room, date, schedule }) {
     }, [selectedDateObj]);
 
     useEffect(() => {
+        if (modalOpen) return undefined;
         const tick = () =>
             document.visibilityState === 'visible' &&
             router.reload({ only: ['schedule'], preserveState: true });
@@ -184,7 +190,7 @@ export default function Room({ room, date, schedule }) {
             clearInterval(id);
             document.removeEventListener('visibilitychange', tick);
         };
-    }, []);
+    }, [modalOpen]);
 
     useEffect(() => {
         if (!modalOpen) return undefined;
@@ -196,14 +202,31 @@ export default function Room({ room, date, schedule }) {
     }, [modalOpen]);
 
     useEffect(() => {
-        if (!modalOpen || step !== 3) return;
+        if (!modalOpen || step !== 3 || sigMode !== 'draw' || sigConfirmed) return;
         const c = canvasRef.current;
         if (!c) return;
         const ctx = c.getContext('2d');
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
-        ctx.strokeStyle = '#17243b';
-    }, [modalOpen, step]);
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#111827';
+        if (data.signature_data) {
+            const img = new Image();
+            img.onload = () => {
+                ctx.clearRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                hasInkRef.current = true;
+            };
+            img.src = data.signature_data;
+        }
+    }, [modalOpen, step, sigMode, sigConfirmed]);
+
+    useEffect(
+        () => () => {
+            if (sigUploadPreview) URL.revokeObjectURL(sigUploadPreview);
+        },
+        [sigUploadPreview],
+    );
 
     const selectDate = (nextIso) => {
         router.get(
@@ -244,41 +267,85 @@ export default function Room({ room, date, schedule }) {
     const getCanvasPos = (e) => {
         const c = canvasRef.current;
         const r = c.getBoundingClientRect();
-        const t = e.touches?.[0] || e;
         return [
-            (t.clientX - r.left) * (c.width / r.width),
-            (t.clientY - r.top) * (c.height / r.height),
+            (e.clientX - r.left) * (c.width / r.width),
+            (e.clientY - r.top) * (c.height / r.height),
         ];
     };
 
     const startDraw = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        const c = canvasRef.current;
+        if (!c) return;
+        try {
+            c.setPointerCapture(e.pointerId);
+        } catch {}
         drawingRef.current = true;
+        hasInkRef.current = true;
         const [x, y] = getCanvasPos(e);
-        const ctx = canvasRef.current.getContext('2d');
+        const ctx = c.getContext('2d');
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#111827';
         ctx.beginPath();
         ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.1, y + 0.1);
+        ctx.stroke();
     };
 
     const moveDraw = (e) => {
         if (!drawingRef.current) return;
         e.preventDefault();
+        const c = canvasRef.current;
+        if (!c) return;
         const [x, y] = getCanvasPos(e);
-        const ctx = canvasRef.current.getContext('2d');
+        const ctx = c.getContext('2d');
         ctx.lineTo(x, y);
         ctx.stroke();
     };
 
-    const stopDraw = () => {
+    const stopDraw = (e) => {
         if (!drawingRef.current) return;
         drawingRef.current = false;
-        setData('signature_data', canvasRef.current.toDataURL('image/png'));
+        const c = canvasRef.current;
+        if (!c) return;
+        try {
+            if (e?.pointerId !== undefined && c.hasPointerCapture(e.pointerId)) {
+                c.releasePointerCapture(e.pointerId);
+            }
+        } catch {}
+        setData('signature_data', c.toDataURL('image/png'));
+    };
+
+    const clearSignatureCanvas = () => {
+        const c = canvasRef.current;
+        if (c) {
+            c.getContext('2d').clearRect(0, 0, c.width, c.height);
+        }
+        hasInkRef.current = false;
+        setSigConfirmed(false);
+        setData('signature_data', '');
+    };
+
+    const handleSignatureUpload = (file) => {
+        if (sigUploadPreview) URL.revokeObjectURL(sigUploadPreview);
+        if (file) {
+            setSigUploadPreview(URL.createObjectURL(file));
+            setData('signature', file);
+        } else {
+            setSigUploadPreview('');
+            setData('signature', null);
+        }
     };
 
     const submitBooking = (e) => {
         e.preventDefault();
         transform((d) => ({
             ...d,
-            signature_data: d.signature ? null : d.signature_data,
+            signature: sigMode === 'upload' ? d.signature : null,
+            signature_data: sigMode === 'draw' ? d.signature_data : null,
         }));
         post(route('bookings.store'), {
             forceFormData: true,
@@ -289,14 +356,15 @@ export default function Room({ room, date, schedule }) {
                     errs.end ||
                     errs.event_name ||
                     errs.event_description ||
-                    errs.participant_count
+                    errs.participant_count ||
+                    errs.organizer_name
                 ) {
                     setStep(1);
                 } else if (
                     errs.applicant_name ||
                     errs.identity_number ||
                     errs.phone ||
-                    errs.organizer_name ||
+                    errs.ktm ||
                     errs.logo
                 ) {
                     setStep(2);
@@ -330,7 +398,7 @@ export default function Room({ room, date, schedule }) {
         <AuthenticatedLayout backgroundVariant="neon-white">
             <Head title={`Ketersediaan ${room.name}`} />
 
-            <div className="rk-avail-page">
+            <div className={`rk-avail-page${modalOpen ? ' is-modal-open' : ''}`}>
                 <div className="rk-sidebar-title">
                     <h1>{room.name}</h1>
                     <p>Kapasitas {room.capacity} orang</p>
@@ -560,14 +628,9 @@ export default function Room({ room, date, schedule }) {
                                                 aria-hidden="true"
                                             />
                                             <div className="rk-booking-top">
-                                                <div>
-                                                    <h3 className="rk-booking-event">
-                                                        {item.event_name}
-                                                    </h3>
-                                                    <p className="rk-booking-org">
-                                                        {item.organizer_name}
-                                                    </p>
-                                                </div>
+                                                <h3 className="rk-booking-event">
+                                                    {item.event_name}
+                                                </h3>
                                                 <div className="rk-booking-meta">
                                                     <span className="rk-booking-time-pill">
                                                         {item.start} –{' '}
@@ -757,6 +820,22 @@ export default function Room({ room, date, schedule }) {
                                             }
                                         />
                                     </Field>
+                                    <Field
+                                        label="Organisasi / unit"
+                                        error={errors.organizer_name}
+                                    >
+                                        <input
+                                            className="input"
+                                            placeholder="Contoh: Himpunan / UKM / Fakultas"
+                                            value={data.organizer_name}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'organizer_name',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        />
+                                    </Field>
                                 </div>
                             ) : null}
 
@@ -805,17 +884,17 @@ export default function Room({ room, date, schedule }) {
                                         />
                                     </Field>
                                     <Field
-                                        label="Organisasi / unit"
-                                        error={errors.organizer_name}
+                                        label="Upload KTM pemohon (maks. 2 MB)"
+                                        error={errors.ktm}
                                     >
                                         <input
-                                            className="input"
-                                            placeholder="Contoh: Himpunan / UKM / Fakultas"
-                                            value={data.organizer_name}
+                                            className="input pt-2"
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp"
                                             onChange={(e) =>
                                                 setData(
-                                                    'organizer_name',
-                                                    e.target.value,
+                                                    'ktm',
+                                                    e.target.files[0],
                                                 )
                                             }
                                         />
@@ -865,49 +944,196 @@ export default function Room({ room, date, schedule }) {
                                             errors.signature_data
                                         }
                                     >
-                                        <canvas
-                                            ref={canvasRef}
-                                            width="640"
-                                            height="160"
-                                            className="h-36 w-full touch-none rounded-xl border border-white/20 bg-white"
-                                            onMouseDown={startDraw}
-                                            onMouseMove={moveDraw}
-                                            onMouseUp={stopDraw}
-                                            onMouseLeave={stopDraw}
-                                            onTouchStart={startDraw}
-                                            onTouchMove={moveDraw}
-                                            onTouchEnd={stopDraw}
-                                        />
-                                        <div className="mt-2 flex flex-wrap items-center gap-3">
+                                        <div className="rk-sig-tabs">
                                             <button
                                                 type="button"
-                                                className="btn btn-light"
-                                                onClick={() => {
-                                                    canvasRef.current
-                                                        ?.getContext('2d')
-                                                        .clearRect(0, 0, 640, 160);
-                                                    setData(
-                                                        'signature_data',
-                                                        '',
-                                                    );
-                                                }}
+                                                className={`rk-sig-tab${sigMode === 'draw' ? ' is-active' : ''}`}
+                                                onClick={() => setSigMode('draw')}
                                             >
-                                                Bersihkan
+                                                Gambar langsung
                                             </button>
-                                            <span className="muted text-sm">
-                                                atau unggah
-                                            </span>
-                                            <input
-                                                type="file"
-                                                accept="image/png,image/jpeg"
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'signature',
-                                                        e.target.files[0],
-                                                    )
+                                            <button
+                                                type="button"
+                                                className={`rk-sig-tab${sigMode === 'upload' ? ' is-active' : ''}`}
+                                                onClick={() =>
+                                                    setSigMode('upload')
                                                 }
-                                            />
+                                            >
+                                                Unggah gambar
+                                            </button>
                                         </div>
+
+                                        {sigMode === 'draw' ? (
+                                            <div className="rk-sig-panel">
+                                                {sigConfirmed &&
+                                                data.signature_data ? (
+                                                    <div className="rk-sig-locked">
+                                                        <img
+                                                            src={
+                                                                data.signature_data
+                                                            }
+                                                            alt="Pratinjau tanda tangan"
+                                                            className="rk-sig-preview-img"
+                                                        />
+                                                        <div className="rk-sig-bar">
+                                                            <span className="rk-sig-status rk-sig-status--ok">
+                                                                ✓ Tanda tangan
+                                                                dipakai
+                                                            </span>
+                                                            <div className="rk-sig-actions">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-light rk-sig-btn"
+                                                                    onClick={() =>
+                                                                        setSigConfirmed(
+                                                                            false,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Ubah
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-light rk-sig-btn"
+                                                                    onClick={
+                                                                        clearSignatureCanvas
+                                                                    }
+                                                                >
+                                                                    Bersihkan
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <div className="rk-sig-canvas-wrap">
+                                                            <canvas
+                                                                ref={canvasRef}
+                                                                width={640}
+                                                                height={160}
+                                                                className="rk-sig-canvas"
+                                                                onPointerDown={
+                                                                    startDraw
+                                                                }
+                                                                onPointerMove={
+                                                                    moveDraw
+                                                                }
+                                                                onPointerUp={
+                                                                    stopDraw
+                                                                }
+                                                                onPointerCancel={
+                                                                    stopDraw
+                                                                }
+                                                            />
+                                                            {!data.signature_data ? (
+                                                                <span
+                                                                    className="rk-sig-placeholder"
+                                                                    aria-hidden="true"
+                                                                >
+                                                                    Goreskan
+                                                                    tanda tangan
+                                                                    di area ini
+                                                                </span>
+                                                            ) : null}
+                                                        </div>
+                                                        <div className="rk-sig-bar">
+                                                            <span
+                                                                className={`rk-sig-status${data.signature_data ? ' rk-sig-status--ready' : ''}`}
+                                                            >
+                                                                {data.signature_data
+                                                                    ? 'Tanda tangan tergambar'
+                                                                    : 'Belum ada goresan'}
+                                                            </span>
+                                                            <div className="rk-sig-actions">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-light rk-sig-btn"
+                                                                    disabled={
+                                                                        !data.signature_data
+                                                                    }
+                                                                    onClick={
+                                                                        clearSignatureCanvas
+                                                                    }
+                                                                >
+                                                                    Bersihkan
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-primary rk-sig-btn"
+                                                                    disabled={
+                                                                        !data.signature_data
+                                                                    }
+                                                                    onClick={() =>
+                                                                        setSigConfirmed(
+                                                                            true,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Gunakan tanda
+                                                                    tangan ini
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <div className="rk-sig-panel">
+                                                {sigUploadPreview ? (
+                                                    <div className="rk-sig-locked">
+                                                        <img
+                                                            src={
+                                                                sigUploadPreview
+                                                            }
+                                                            alt="Pratinjau unggahan tanda tangan"
+                                                            className="rk-sig-preview-img"
+                                                        />
+                                                        <div className="rk-sig-bar">
+                                                            <span className="rk-sig-status rk-sig-status--ok">
+                                                                ✓{' '}
+                                                                {data.signature
+                                                                    ?.name ||
+                                                                    'Gambar tanda tangan dipakai'}
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-light rk-sig-btn"
+                                                                onClick={() =>
+                                                                    handleSignatureUpload(
+                                                                        null,
+                                                                    )
+                                                                }
+                                                            >
+                                                                Hapus / Ganti
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <label className="rk-sig-upload-box">
+                                                        <input
+                                                            type="file"
+                                                            className="sr-only"
+                                                            accept="image/png,image/jpeg"
+                                                            onChange={(e) =>
+                                                                handleSignatureUpload(
+                                                                    e.target
+                                                                        .files?.[0] ||
+                                                                        null,
+                                                                )
+                                                            }
+                                                        />
+                                                        <strong>
+                                                            Klik untuk pilih
+                                                            gambar tanda tangan
+                                                        </strong>
+                                                        <span>
+                                                            Format PNG atau JPG,
+                                                            maksimal 2 MB
+                                                        </span>
+                                                    </label>
+                                                )}
+                                            </div>
+                                        )}
                                     </Field>
 
                                     <label className="mt-4 flex items-start gap-3 text-sm text-white/85">
@@ -935,9 +1161,8 @@ export default function Room({ room, date, schedule }) {
                                     ) : null}
 
                                     <div className="rk-modal-notice">
-                                        Pratinjau — slot akan ditahan sebagai
-                                        pending setelah dikirim dan surat final
-                                        terbit setelah disetujui admin.
+                                        Pratinjau — slot ditahan pending, surat
+                                        final terbit setelah disetujui admin.
                                     </div>
                                 </div>
                             ) : null}

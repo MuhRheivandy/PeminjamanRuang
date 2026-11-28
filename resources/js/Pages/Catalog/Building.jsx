@@ -3,22 +3,45 @@ import ShinyText from '@/Components/ShinyText';
 import TechText from '@/Components/TechText';
 import { Empty } from '@/Components/UI';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
 export default function Building({ building, rooms }) {
     const swapRef = useRef(null);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [leaving, setLeaving] = useState(false);
     const activeRoom = rooms[activeIndex] ?? rooms[0] ?? null;
     const facilities = Array.isArray(activeRoom?.facilities)
         ? activeRoom.facilities
         : [];
 
+    const goBackToBuildings = (e) => {
+        const reduced = window.matchMedia?.(
+            '(prefers-reduced-motion: reduce)',
+        )?.matches;
+        if (
+            e.metaKey ||
+            e.ctrlKey ||
+            e.shiftKey ||
+            e.altKey ||
+            e.button !== 0 ||
+            reduced
+        ) {
+            return;
+        }
+        e.preventDefault();
+        if (leaving) return;
+        setLeaving(true);
+        window.setTimeout(() => {
+            router.visit(route('buildings.index'));
+        }, 200);
+    };
+
     return (
-        <AuthenticatedLayout>
+        <AuthenticatedLayout backgroundVariant="dimmed">
             <Head title={building.name} />
             {rooms.length ? (
-                <>
+                <div className={`rk-building-view${leaving ? ' is-leaving' : ''}`}>
                 <div className="rk-building-split">
                     <div className="rk-building-left">
                         <div className="rk-room-swap-stage">
@@ -101,7 +124,7 @@ export default function Building({ building, rooms }) {
                             <TechText
                                 text={`Gedung ${building.name}`}
                                 fontWeight={600}
-                                fontSize={150}
+                                fontSize={72}
                                 reveal="letter"
                                 dashLength={4}
                                 dashGap={2}
@@ -238,6 +261,8 @@ export default function Building({ building, rooms }) {
                     <Link
                         className="rk-building-more-link"
                         href={route('buildings.index')}
+                        prefetch
+                        onClick={goBackToBuildings}
                     >
                         <ShinyText
                             text="Gedung lainnya"
@@ -260,7 +285,7 @@ export default function Building({ building, rooms }) {
                         />
                     </Link>
                 </div>
-                </>
+                </div>
             ) : (
                 <div className="glass">
                     <Empty

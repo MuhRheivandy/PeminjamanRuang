@@ -1,4 +1,8 @@
-.rk-buildings { --card-w: min(580px, 72vw); --card-h: calc(var(--card-w) / 1.5); color:#f1f1f3; font-weight:400; width:100%; margin-top:95px; }
+.rk-buildings { --card-w: min(580px, 72vw); --card-h: calc(var(--card-w) / 1.5); color:#f1f1f3; font-weight:400; width:100%; margin-top:95px; animation:rkCarouselEnter 420ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes rkCarouselEnter { from { opacity:0; transform:translateY(14px) scale(.97); filter:blur(4px); } to { opacity:1; transform:none; filter:none; } }
+.rk-buildings.is-exiting .rk-building-slide.is-active { transform:translate(-50%,-50%) scale(1.06); opacity:0; filter:blur(8px); transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 220ms ease,filter 240ms ease; }
+.rk-buildings.is-exiting .rk-building-slide.is-side { transform:translate(-50%,-50%) translateX(calc(var(--offset) * var(--card-w) * 1.05)) translateY(20px) scale(.76); opacity:0; transition:transform 240ms cubic-bezier(.22,1,.36,1),opacity 200ms ease; }
+.rk-buildings.is-exiting .rk-buildings-controls { opacity:0; transform:translateY(10px); transition:opacity 180ms ease,transform 200ms ease; }
 .rk-buildings-stage { position:relative; height:calc(var(--card-h) + 170px); overflow:visible; perspective:1200px; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
 .rk-building-slide { position:absolute; top:50%; left:50%; width:var(--card-w); height:var(--card-h); transform:translate(-50%,-50%) translateX(calc(var(--offset) * var(--card-w) * .72)) translateY(16px) scale(.82); opacity:.58; filter:brightness(.82); transition:transform 420ms cubic-bezier(.22,.7,.2,1),opacity 350ms,filter 350ms; }
 .rk-building-slide.is-active { transform:translate(-50%,-50%) scale(1); opacity:1; filter:none; }

@@ -1,142 +1,157 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Transition } from '@headlessui/react';
+import PasswordToggle from '@/Components/PasswordToggle';
 import { useForm } from '@inertiajs/react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
-export default function UpdatePasswordForm({ className = '' }) {
+export default function UpdatePasswordForm({
+    className = '',
+    onCancel,
+    onSuccess,
+}) {
     const passwordInput = useRef();
     const currentPasswordInput = useRef();
+    const [showCurrent, setShowCurrent] = useState(false);
+    const [showNew, setShowNew] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
 
-    const {
-        data,
-        setData,
-        errors,
-        put,
-        reset,
-        processing,
-        recentlySuccessful,
-    } = useForm({
+    const { data, setData, errors, put, reset, processing } = useForm({
         current_password: '',
         password: '',
         password_confirmation: '',
     });
 
-    const updatePassword = (e) => {
-        e.preventDefault();
+    const updatePassword = (event) => {
+        event.preventDefault();
 
         put(route('password.update'), {
             preserveScroll: true,
-            onSuccess: () => reset(),
-            onError: (errors) => {
-                if (errors.password) {
+            onSuccess: () => {
+                reset();
+                if (onSuccess) {
+                    onSuccess();
+                }
+            },
+            onError: (formErrors) => {
+                if (formErrors.password) {
                     reset('password', 'password_confirmation');
-                    passwordInput.current.focus();
+                    passwordInput.current?.focus();
                 }
 
-                if (errors.current_password) {
+                if (formErrors.current_password) {
                     reset('current_password');
-                    currentPasswordInput.current.focus();
+                    currentPasswordInput.current?.focus();
                 }
             },
         });
     };
 
     return (
-        <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Update Password
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-600">
-                    Ensure your account is using a long, random password to stay
-                    secure.
-                </p>
-            </header>
-
-            <form onSubmit={updatePassword} className="mt-6 space-y-6">
-                <div>
-                    <InputLabel
-                        htmlFor="current_password"
-                        value="Current Password"
-                    />
-
-                    <TextInput
-                        id="current_password"
-                        ref={currentPasswordInput}
-                        value={data.current_password}
-                        onChange={(e) =>
-                            setData('current_password', e.target.value)
-                        }
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="current-password"
-                    />
-
-                    <InputError
-                        message={errors.current_password}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div>
-                    <InputLabel htmlFor="password" value="New Password" />
-
-                    <TextInput
-                        id="password"
-                        ref={passwordInput}
-                        value={data.password}
-                        onChange={(e) => setData('password', e.target.value)}
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div>
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
-                        id="password_confirmation"
-                        value={data.password_confirmation}
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                    />
-
-                    <InputError
-                        message={errors.password_confirmation}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
-
-                    <Transition
-                        show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
-                        leaveTo="opacity-0"
-                    >
-                        <p className="text-sm text-gray-600">
-                            Saved.
+        <form
+            onSubmit={updatePassword}
+            className={`rk-popup-form ${className}`}
+        >
+            <div className="rk-popup-stack">
+                <div className="rk-popup-field">
+                    <label htmlFor="current_password">
+                        Kata sandi saat ini
+                    </label>
+                    <div className="rk-popup-password-wrap">
+                        <input
+                            id="current_password"
+                            ref={currentPasswordInput}
+                            value={data.current_password}
+                            onChange={(e) =>
+                                setData('current_password', e.target.value)
+                            }
+                            type={showCurrent ? 'text' : 'password'}
+                            className="rk-popup-input rk-popup-input--password"
+                            autoComplete="current-password"
+                            placeholder="Masukkan kata sandi saat ini"
+                        />
+                        <PasswordToggle
+                            visible={showCurrent}
+                            onToggle={() => setShowCurrent((prev) => !prev)}
+                        />
+                    </div>
+                    {errors.current_password && (
+                        <p className="rk-popup-error">
+                            {errors.current_password}
                         </p>
-                    </Transition>
+                    )}
                 </div>
-            </form>
-        </section>
+
+                <div className="rk-popup-field">
+                    <label htmlFor="password">Kata sandi baru</label>
+                    <div className="rk-popup-password-wrap">
+                        <input
+                            id="password"
+                            ref={passwordInput}
+                            value={data.password}
+                            onChange={(e) =>
+                                setData('password', e.target.value)
+                            }
+                            type={showNew ? 'text' : 'password'}
+                            className="rk-popup-input rk-popup-input--password"
+                            autoComplete="new-password"
+                            placeholder="Minimal 8 karakter"
+                        />
+                        <PasswordToggle
+                            visible={showNew}
+                            onToggle={() => setShowNew((prev) => !prev)}
+                        />
+                    </div>
+                    {errors.password && (
+                        <p className="rk-popup-error">{errors.password}</p>
+                    )}
+                </div>
+
+                <div className="rk-popup-field">
+                    <label htmlFor="password_confirmation">
+                        Konfirmasi kata sandi baru
+                    </label>
+                    <div className="rk-popup-password-wrap">
+                        <input
+                            id="password_confirmation"
+                            value={data.password_confirmation}
+                            onChange={(e) =>
+                                setData('password_confirmation', e.target.value)
+                            }
+                            type={showConfirm ? 'text' : 'password'}
+                            className="rk-popup-input rk-popup-input--password"
+                            autoComplete="new-password"
+                            placeholder="Ulangi kata sandi baru"
+                        />
+                        <PasswordToggle
+                            visible={showConfirm}
+                            onToggle={() => setShowConfirm((prev) => !prev)}
+                        />
+                    </div>
+                    {errors.password_confirmation && (
+                        <p className="rk-popup-error">
+                            {errors.password_confirmation}
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            <div className="rk-popup-actions">
+                {onCancel && (
+                    <button
+                        type="button"
+                        className="rk-profile-btn rk-profile-btn--secondary"
+                        onClick={onCancel}
+                        disabled={processing}
+                    >
+                        Batal
+                    </button>
+                )}
+                <button
+                    type="submit"
+                    className="rk-profile-btn rk-profile-btn--primary"
+                    disabled={processing}
+                >
+                    {processing ? 'Menyimpan...' : 'Simpan kata sandi'}
+                </button>
+            </div>
+        </form>
     );
 }

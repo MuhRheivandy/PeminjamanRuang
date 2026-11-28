@@ -1,8 +1,8 @@
 import BorderGlow from '@/Components/BorderGlow';
 import DashboardGooeyNav from '@/Components/DashboardGooeyNav';
 import GridScan from '@/Components/GridScan';
-import { Link, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 let hasPlayedGridIntro = false;
 
@@ -37,6 +37,38 @@ export default function AuthenticatedLayout({
         hasPlayedGridIntro = true;
         return true;
     });
+    const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
+
+    useEffect(() => {
+        if (!logoutModalOpen) {
+            return undefined;
+        }
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape' && !loggingOut) {
+                setLogoutModalOpen(false);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [logoutModalOpen, loggingOut]);
+
+    const handleConfirmLogout = () => {
+        if (loggingOut) {
+            return;
+        }
+
+        setLoggingOut(true);
+        router.post(
+            route('logout'),
+            {},
+            {
+                onFinish: () => setLoggingOut(false),
+            },
+        );
+    };
 
     if (admin) {
         const navigation = adminLinks.map(([label, name]) => (
@@ -116,17 +148,14 @@ export default function AuthenticatedLayout({
 
     return (
         <div
-            className={`borrower-shell${backgroundVariant === 'neon-white' ? ' borrower-shell--neon' : ''}`}
+            className={`borrower-shell${backgroundVariant === 'neon-white' ? ' borrower-shell--neon' : ''}${backgroundVariant === 'dimmed' ? ' borrower-shell--dimmed' : ''}${logoutModalOpen ? ' is-logout-open' : ''}`}
         >
             {backgroundVariant === 'neon-white' ? (
                 <div className="rk-neon-white-bg" aria-hidden="true">
                     <span className="rk-neon-orb rk-neon-orb--1" />
                     <span className="rk-neon-orb rk-neon-orb--2" />
                     <span className="rk-neon-orb rk-neon-orb--3" />
-                    <span className="rk-neon-beam rk-neon-beam--1" />
-                    <span className="rk-neon-beam rk-neon-beam--2" />
-                    <span className="rk-neon-ring" />
-                    <span className="rk-neon-grain" />
+                    <span className="rk-neon-silhouette" />
                 </div>
             ) : (
                 <>
@@ -194,16 +223,15 @@ export default function AuthenticatedLayout({
 
                         <DashboardGooeyNav />
 
-                        <Link
-                            as="button"
-                            method="post"
-                            href={route('logout')}
+                        <button
+                            type="button"
+                            onClick={() => setLogoutModalOpen(true)}
                             className="dashboard-logout"
                             aria-label="Keluar dari RuangKampus"
                             title="Keluar"
                         >
                             <LogoutIcon />
-                        </Link>
+                        </button>
                     </div>
                 </BorderGlow>
             </header>
@@ -217,6 +245,56 @@ export default function AuthenticatedLayout({
                     {children}
                 </main>
             </div>
+
+            {logoutModalOpen && (
+                <div
+                    className="rk-logout-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="rk-logout-title"
+                    data-grid-scan-ignore
+                    onClick={() => {
+                        if (!loggingOut) {
+                            setLogoutModalOpen(false);
+                        }
+                    }}
+                >
+                    <div
+                        className="rk-logout-card"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="rk-logout-badge" aria-hidden="true">
+                            <LogoutIcon />
+                        </div>
+                        <h2 id="rk-logout-title" className="rk-logout-title">
+                            Keluar dari akun?
+                        </h2>
+                        <p className="rk-logout-text">
+                            Anda akan mengakhiri sesi sebagai{' '}
+                            <span>{auth.user.name}</span>. Anda perlu masuk
+                            kembali untuk mengakses peminjaman ruang.
+                        </p>
+                        <div className="rk-logout-actions">
+                            <button
+                                type="button"
+                                className="rk-logout-btn rk-logout-btn--cancel"
+                                onClick={() => setLogoutModalOpen(false)}
+                                disabled={loggingOut}
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                className="rk-logout-btn rk-logout-btn--confirm"
+                                onClick={handleConfirmLogout}
+                                disabled={loggingOut}
+                            >
+                                {loggingOut ? 'Keluar...' : 'Ya, keluar'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

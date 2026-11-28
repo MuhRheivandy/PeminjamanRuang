@@ -12,6 +12,20 @@ const STATUS_OPTIONS = [
     { value: 'expired', label: 'Kedaluwarsa', tag: 'Lewat' },
 ];
 
+const formatPaginationLabel = (label) => {
+    const normalized = String(label || '').toLowerCase();
+
+    if (normalized.includes('previous') || normalized.includes('laquo')) {
+        return 'Prev';
+    }
+
+    if (normalized.includes('next') || normalized.includes('raquo')) {
+        return 'Next';
+    }
+
+    return label;
+};
+
 export default function Index({ bookings, filters }) {
     const currentStatus = filters.status || '';
 
@@ -48,8 +62,8 @@ export default function Index({ bookings, filters }) {
                         ariaLabel="Filter status pengajuan"
                         showTags
                         accentColor="#f5f5f5"
-                        surfaceColor="#323338"
-                        highlightColor="#4a4c54"
+                        surfaceColor="#1a1a1a"
+                        highlightColor="#2e2e2e"
                         textColor="#f5f5f5"
                         size="lg"
                         radius={10}
@@ -64,7 +78,7 @@ export default function Index({ bookings, filters }) {
                 {bookings.data.length ? (
                     <>
                         <BookingTable items={bookings.data} />
-                        <div className="mt-5 flex gap-2">
+                        <div className="mt-5 flex justify-end gap-2">
                             {bookings.links.map((l, i) => (
                                 <Link
                                     key={i}
@@ -77,10 +91,9 @@ export default function Index({ bookings, filters }) {
                                             : ' pointer-events-none opacity-40')
                                     }
                                     href={l.url || '#'}
-                                    dangerouslySetInnerHTML={{
-                                        __html: l.label,
-                                    }}
-                                />
+                                >
+                                    {formatPaginationLabel(l.label)}
+                                </Link>
                             ))}
                         </div>
                     </>

@@ -39,13 +39,14 @@ class BookingController extends Controller
         [$start,$end] = $this->times($data);
         $signaturePath = $this->saveSignature($request);
         $logoPath = $request->file('logo') ? $this->saveUploadedImage($request->file('logo'), 'booking-logos') : null;
+        $ktmPath = $request->file('ktm') ? $this->saveUploadedImage($request->file('ktm'), 'booking-ktms') : null;
         try {
-            $booking = DB::transaction(function () use ($request, $data, $start, $end, $signaturePath, $logoPath) {
+            $booking = DB::transaction(function () use ($request, $data, $start, $end, $signaturePath, $logoPath, $ktmPath) {
                 $room = Room::lockForUpdate()->with('building')->findOrFail($data['room_id']);
                 $this->assertAvailable($room, $start, $end, $data['participant_count']);
                 $booking = Booking::create(array_merge($this->bookingData($data), [
                     'reference' => 'TMP-'.str()->uuid(), 'user_id' => $request->user()->id, 'starts_at' => $start, 'ends_at' => $end,
-                    'signature_path' => $signaturePath, 'logo_path' => $logoPath, 'consent_at' => now(), 'status' => 'pending',
+                    'signature_path' => $signaturePath, 'logo_path' => $logoPath, 'ktm_path' => $ktmPath, 'consent_at' => now(), 'status' => 'pending',
                 ]));
                 $booking->update(['reference' => 'RKP-'.$start->timezone('Asia/Jakarta')->year.'-'.str_pad($booking->id, 6, '0', STR_PAD_LEFT)]);
                 BookingEvent::create(['booking_id' => $booking->id, 'actor_id' => $request->user()->id, 'action' => 'submitted', 'to_status' => 'pending']);
@@ -53,7 +54,7 @@ class BookingController extends Controller
                 return $booking;
             }, 3);
         } catch (\Throwable $e) {
-            Storage::disk('private')->delete(array_filter([$signaturePath, $logoPath]));
+            Storage::disk('private')->delete(array_filter([$signaturePath, $logoPath, $ktmPath]));
             if ($e instanceof ValidationException) {
                 throw $e;
             }
@@ -88,17 +89,23 @@ class BookingController extends Controller
         [$start,$end] = $this->times($data);
         $newSignature = $this->saveSignature($request);
         $oldSignature = $booking->signature_path;
-        DB::transaction(function () use ($request, $booking, $data, $start, $end, $newSignature) {
+        $newKtm = $request->file('ktm') ? $this->saveUploadedImage($request->file('ktm'), 'booking-ktms') : null;
+        $oldKtm = $booking->ktm_path;
+        DB::transaction(function () use ($request, $booking, $data, $start, $end, $newSignature, $newKtm) {
             $locked = Booking::lockForUpdate()->findOrFail($booking->id);
             abort_unless($locked->status === 'pending' && $locked->starts_at->isFuture(), 409);
             $ids = collect([$locked->room_id, (int) $data['room_id']])->unique()->sort();
             Room::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
             $room = Room::findOrFail($data['room_id']);
             $this->assertAvailable($room, $start, $end, $data['participant_count'], $locked->id);
-            $locked->update(array_merge($this->bookingData($data), ['starts_at' => $start, 'ends_at' => $end, 'signature_path' => $newSignature, 'consent_at' => now(), 'revision' => $locked->revision + 1]));
+            $payload = array_merge($this->bookingData($data), ['starts_at' => $start, 'ends_at' => $end, 'signature_path' => $newSignature, 'consent_at' => now(), 'revision' => $locked->revision + 1]);
+            if ($newKtm) {
+                $payload['ktm_path'] = $newKtm;
+            }
+            $locked->update($payload);
             BookingEvent::create(['booking_id' => $locked->id, 'actor_id' => $request->user()->id, 'action' => 'edited', 'from_status' => 'pending', 'to_status' => 'pending']);
         }, 3);
-        Storage::disk('private')->delete($oldSignature);
+        Storage::disk('private')->delete(array_filter([$oldSignature, $newKtm ? $oldKtm : null]));
 
         return redirect()->route('bookings.show', $booking)->with('success', 'Pengajuan diperbarui.');
     }
@@ -123,6 +130,14 @@ class BookingController extends Controller
         return Storage::disk('private')->response($booking->signature_path);
     }
 
+    public function ktm(Request $request, Booking $booking)
+    {
+        $this->authorizeView($request, $booking);
+        abort_unless($booking->ktm_path, 404);
+
+        return Storage::disk('private')->response($booking->ktm_path);
+    }
+
     public function letter(Request $request, Booking $booking)
     {
         $this->authorizeView($request, $booking);
@@ -140,6 +155,7 @@ class BookingController extends Controller
             'applicant_name' => 'required|string|max:255', 'identity_number' => 'required|string|max:100', 'phone' => 'required|string|max:30', 'organizer_name' => 'required|string|max:255',
             'request_key' => 'required|uuid', 'consent' => 'accepted', 'signature' => ($signature ? 'required_without:signature_data|' : '').'file|mimes:png,jpg,jpeg|max:2048',
             'signature_data' => ($signature ? 'required_without:signature|' : '').'nullable|string', 'logo' => 'nullable|file|mimes:png,jpg,jpeg,webp|max:2048',
+            'ktm' => 'nullable|file|mimes:png,jpg,jpeg,webp|max:2048',
         ]);
     }
 
@@ -197,7 +213,13 @@ class BookingController extends Controller
 
     private function saveUploadedImage($file, string $directory): string
     {
-        return $this->saveImageBytes(file_get_contents($file->getRealPath()), $directory, $directory === 'signatures' ? 'signature' : 'logo');
+        $field = match ($directory) {
+            'signatures' => 'signature',
+            'booking-ktms' => 'ktm',
+            default => 'logo',
+        };
+
+        return $this->saveImageBytes(file_get_contents($file->getRealPath()), $directory, $field);
     }
 
     private function saveImageBytes($bytes, string $directory, string $field): string

@@ -1,2 +1,121 @@
-import {Field} from '@/Components/UI';import {useForm,usePage} from '@inertiajs/react';
-export default function UpdateProfileInformationForm({className=''}){const user=usePage().props.auth.user;const form=useForm({name:user.name,email:user.email,identity_number:user.identity_number||'',phone:user.phone||''});return <section className={className}><h2 className="text-xl">Informasi profil</h2><p className="muted mt-1 text-sm">Data ini menjadi prefill dan disalin sebagai snapshot saat pengajuan.</p><form onSubmit={e=>{e.preventDefault();form.patch(route('profile.update'))}} className="form-grid mt-6"><Field label="Nama lengkap" error={form.errors.name}><input className="input" value={form.data.name} onChange={e=>form.setData('name',e.target.value)}/></Field><Field label="Email" error={form.errors.email}><input className="input" type="email" value={form.data.email} onChange={e=>form.setData('email',e.target.value)}/></Field><Field label="NIM / NIP" error={form.errors.identity_number}><input className="input" value={form.data.identity_number} onChange={e=>form.setData('identity_number',e.target.value)}/></Field><Field label="Nomor kontak" error={form.errors.phone}><input className="input" value={form.data.phone} onChange={e=>form.setData('phone',e.target.value)}/></Field><div className="span-2"><button className="btn btn-primary" disabled={form.processing}>Simpan profil</button>{form.recentlySuccessful&&<span className="ml-3 text-sm text-green-700">Tersimpan</span>}</div></form></section>}
+import { useForm, usePage } from '@inertiajs/react';
+
+export default function UpdateProfileInformationForm({
+    className = '',
+    onCancel,
+    onSuccess,
+}) {
+    const user = usePage().props.auth.user;
+    const form = useForm({
+        name: user.name || '',
+        email: user.email || '',
+        identity_number: user.identity_number || '',
+        phone: user.phone || '',
+    });
+
+    const handleSubmit = (event) => {
+        event.preventDefault();
+
+        form.patch(route('profile.update'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (onSuccess) {
+                    onSuccess();
+                }
+            },
+        });
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className={`rk-popup-form ${className}`}>
+            <div className="rk-popup-grid">
+                <div className="rk-popup-field">
+                    <label htmlFor="profile-name">Nama lengkap</label>
+                    <input
+                        id="profile-name"
+                        type="text"
+                        className="rk-popup-input"
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        placeholder="Masukkan nama lengkap"
+                        autoComplete="name"
+                    />
+                    {form.errors.name && (
+                        <p className="rk-popup-error">{form.errors.name}</p>
+                    )}
+                </div>
+
+                <div className="rk-popup-field">
+                    <label htmlFor="profile-email">Email</label>
+                    <input
+                        id="profile-email"
+                        type="email"
+                        className="rk-popup-input"
+                        value={form.data.email}
+                        onChange={(e) => form.setData('email', e.target.value)}
+                        placeholder="nama@kampus.ac.id"
+                        autoComplete="username"
+                    />
+                    {form.errors.email && (
+                        <p className="rk-popup-error">{form.errors.email}</p>
+                    )}
+                </div>
+
+                <div className="rk-popup-field">
+                    <label htmlFor="profile-identity">NIM / NIP</label>
+                    <input
+                        id="profile-identity"
+                        type="text"
+                        className="rk-popup-input"
+                        value={form.data.identity_number}
+                        onChange={(e) =>
+                            form.setData('identity_number', e.target.value)
+                        }
+                        placeholder="Contoh: 1202210001"
+                    />
+                    {form.errors.identity_number && (
+                        <p className="rk-popup-error">
+                            {form.errors.identity_number}
+                        </p>
+                    )}
+                </div>
+
+                <div className="rk-popup-field">
+                    <label htmlFor="profile-phone">Nomor kontak</label>
+                    <input
+                        id="profile-phone"
+                        type="tel"
+                        className="rk-popup-input"
+                        value={form.data.phone}
+                        onChange={(e) => form.setData('phone', e.target.value)}
+                        placeholder="Contoh: 081234567890"
+                        autoComplete="tel"
+                    />
+                    {form.errors.phone && (
+                        <p className="rk-popup-error">{form.errors.phone}</p>
+                    )}
+                </div>
+            </div>
+
+            <div className="rk-popup-actions">
+                {onCancel && (
+                    <button
+                        type="button"
+                        className="rk-profile-btn rk-profile-btn--secondary"
+                        onClick={onCancel}
+                        disabled={form.processing}
+                    >
+                        Batal
+                    </button>
+                )}
+                <button
+                    type="submit"
+                    className="rk-profile-btn rk-profile-btn--primary"
+                    disabled={form.processing}
+                >
+                    {form.processing ? 'Menyimpan...' : 'Simpan profil'}
+                </button>
+            </div>
+        </form>
+    );
+}
