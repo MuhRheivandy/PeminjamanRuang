@@ -151,21 +151,22 @@ class BookingController extends Controller
         if ($start->lt(CarbonImmutable::now('Asia/Jakarta'))) {
             $errors['date'] = 'Waktu mulai harus di masa depan.';
         }
-        if ($start->format('H:i') < '05:00' || $start->format('H:i') > '23:30') {
-            $errors['start'] = 'Jam operasional mulai 05.00–23.30.';
+        if ($start->format('H:i') < '05:00' || $start->format('H:i') > '21:30') {
+            $errors['start'] = 'Jam operasional mulai 05.00–21.30.';
         }
         $minutes = $start->diffInMinutes($end, false);
         if ($minutes < 30 || $minutes % 30 !== 0) {
             $errors['end'] = 'Durasi minimal 30 menit dan kelipatan 30 menit.';
         }
-        if ($end->gt(CarbonImmutable::parse($data['date'], 'Asia/Jakarta')->addDay())) {
-            $errors['end'] = 'Akhir maksimal pukul 24.00.';
+        $latestEnd = CarbonImmutable::createFromFormat('Y-m-d H:i', $data['date'].' 22:00', 'Asia/Jakarta');
+        if ($end->gt($latestEnd)) {
+            $errors['end'] = 'Akhir maksimal pukul 22.00.';
         }
         if ($errors) {
             throw ValidationException::withMessages($errors);
         }
 
-return [$start->utc(), $end->utc()];
+        return [$start->utc(), $end->utc()];
     }
 
     private function assertAvailable(Room $room, $start, $end, int $participants, ?int $ignore = null): void
@@ -228,11 +229,11 @@ return [$start->utc(), $end->utc()];
 
     private function authorizeOwner(Request $request, Booking $booking): void
     {
-        abort_unless($booking->user_id === $request->user()->id,403);
+        abort_unless($booking->user_id === $request->user()->id, 403);
     }
 
-    private function authorizeView(Request $request,Booking $booking): void
+    private function authorizeView(Request $request, Booking $booking): void
     {
-        abort_unless($request->user()->isAdmin() || $booking->user_id === $request->user()->id,403);
+        abort_unless($request->user()->isAdmin() || $booking->user_id === $request->user()->id, 403);
     }
 }

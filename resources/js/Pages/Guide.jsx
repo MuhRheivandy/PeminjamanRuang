@@ -10,7 +10,7 @@ const STEPS = [
 ];
 
 const RULES = [
-    'Jam operasional peminjaman ruang berlaku pukul 05.00–24.00 WIB.',
+    'Jam operasional peminjaman ruang berlaku pukul 05.00–22.00 WIB.',
     'Durasi peminjaman minimal 30 menit dan tidak boleh melewati hari kegiatan yang sama.',
     'Slot jadwal baru akan ditahan setelah formulir pengajuan yang valid berhasil dikirim.',
     'Status pending berwarna amber, disetujui berwarna hijau, dan setiap status selalu disertai label teks.',
@@ -27,7 +27,7 @@ export default function Guide() {
                 <h1>Cara meminjam ruang</h1>
                 <p>Baca langkah dan aturan dasar sebelum mengirim pengajuan peminjaman ruang.</p>
             </header>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="rk-guide-grid">
                 <section className="rk-guide-card-wrap">
                     <ReflectiveCard
                         className="rk-guide-card"
@@ -105,11 +105,16 @@ export default function Guide() {
                             <h2>Aturan penting</h2>
                             <p>Pastikan rencana kegiatan Anda mematuhi ketentuan jadwal dan status pengajuan berikut.</p>
                         </div>
-                        <ul className="rk-guide-rules">
-                            {RULES.map((rule) => (
-                                <li key={rule}>{rule}</li>
+                        <ol className="rk-guide-steps">
+                            {RULES.map((rule, index) => (
+                                <li className="rk-guide-step" key={rule}>
+                                    <span className="rk-guide-step-num">
+                                        {index + 1}
+                                    </span>
+                                    <span>{rule}</span>
+                                </li>
                             ))}
-                        </ul>
+                        </ol>
                         <div className="rk-guide-footer">
                             <span>02 / 02</span>
                             <span>Surat PDF tersedia saat disetujui</span>

@@ -23,7 +23,11 @@ function LogoutIcon() {
     );
 }
 
-export default function AuthenticatedLayout({ header, children }) {
+export default function AuthenticatedLayout({
+    header,
+    children,
+    backgroundVariant = 'default',
+}) {
     const { auth, flash } = usePage().props;
     const admin = auth.user.role === 'admin';
     const [playIntro] = useState(() => {
@@ -111,38 +115,57 @@ export default function AuthenticatedLayout({ header, children }) {
     }
 
     return (
-        <div className="borrower-shell">
-            <GridScan
-                className="dashboard-grid-scan"
-                linesColor="#666666"
-                scanColor="#ffffff"
-                cells={8}
-                lineThickness={1}
-                lineStyle="solid"
-                depth={3}
-                depthFade={0.6}
-                parallax={1}
-                points={true}
-                reflection={0.35}
-                shading={0.7}
-                scanDirection="forward"
-                scanDuration={2.4}
-                scanDelay={1.6}
-                scanWidth={1}
-                trail={0.5}
-                glow={0.6}
-                autoScan={true}
-                interactive={true}
-                clickEffect="ping"
-                enableWebcam={false}
-                showPreview={true}
-                enableGyro={false}
-                intro={playIntro}
-                lightMode={false}
-                dpr={1.25}
-                aria-hidden="true"
-            />
-            <div className="dashboard-video-shade" aria-hidden="true" />
+        <div
+            className={`borrower-shell${backgroundVariant === 'neon-white' ? ' borrower-shell--neon' : ''}`}
+        >
+            {backgroundVariant === 'neon-white' ? (
+                <div className="rk-neon-white-bg" aria-hidden="true">
+                    <span className="rk-neon-orb rk-neon-orb--1" />
+                    <span className="rk-neon-orb rk-neon-orb--2" />
+                    <span className="rk-neon-orb rk-neon-orb--3" />
+                    <span className="rk-neon-beam rk-neon-beam--1" />
+                    <span className="rk-neon-beam rk-neon-beam--2" />
+                    <span className="rk-neon-ring" />
+                    <span className="rk-neon-grain" />
+                </div>
+            ) : (
+                <>
+                    <GridScan
+                        className="dashboard-grid-scan"
+                        linesColor="#666666"
+                        scanColor="#a1a1aa"
+                        cells={8}
+                        lineThickness={1}
+                        lineStyle="solid"
+                        depth={3}
+                        depthFade={0.6}
+                        parallax={1}
+                        points={true}
+                        reflection={0.35}
+                        shading={0.7}
+                        scanDirection="forward"
+                        scanDuration={2.4}
+                        scanDelay={1.6}
+                        scanWidth={1}
+                        trail={0.5}
+                        glow={0.6}
+                        autoScan={true}
+                        interactive={true}
+                        clickEffect="ping"
+                        enableWebcam={false}
+                        showPreview={true}
+                        enableGyro={false}
+                        intro={playIntro}
+                        lightMode={false}
+                        dpr={1.25}
+                        aria-hidden="true"
+                    />
+                    <div
+                        className="dashboard-video-shade"
+                        aria-hidden="true"
+                    />
+                </>
+            )}
 
             <header className="dashboard-topbar">
                 <BorderGlow

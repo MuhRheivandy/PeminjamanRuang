@@ -1,0 +1,946 @@
+/* Scoped styling for Room Availability (Cek Ketersediaan) + White Neon Animated Backdrop + Frosted Glass Doff UI */
+
+.borrower-shell--neon {
+    background: #020203;
+}
+
+.borrower-shell--neon .container-app {
+    width: min(1420px, calc(100% - 40px));
+}
+
+.rk-neon-white-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 82% 76%, rgba(226, 232, 240, 0.06), transparent 44%),
+        linear-gradient(160deg, #030305 0%, #010102 52%, #040407 100%);
+}
+
+.rk-neon-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(72px);
+    will-change: transform, opacity;
+}
+
+.rk-neon-orb--1 {
+    top: -120px;
+    left: -80px;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 45%, transparent 72%);
+    animation: rkNeonFloatA 16s ease-in-out infinite alternate;
+}
+
+.rk-neon-orb--2 {
+    right: -120px;
+    top: 22%;
+    width: 560px;
+    height: 560px;
+    background: radial-gradient(circle, rgba(244, 247, 255, 0.28) 0%, rgba(203, 213, 225, 0.08) 48%, transparent 74%);
+    animation: rkNeonFloatB 20s ease-in-out infinite alternate;
+}
+
+.rk-neon-orb--3 {
+    left: 28%;
+    bottom: -180px;
+    width: 620px;
+    height: 440px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 52%, transparent 75%);
+    animation: rkNeonFloatC 18s ease-in-out infinite alternate;
+}
+
+.rk-neon-beam {
+    position: absolute;
+    height: 2px;
+    width: 65vw;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 20%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0.12) 80%, transparent 100%);
+    box-shadow: 0 0 26px 4px rgba(255, 255, 255, 0.28);
+    opacity: 0.45;
+}
+
+.rk-neon-beam--1 {
+    top: 24%;
+    left: -20%;
+    transform: rotate(-11deg);
+    animation: rkNeonSweepA 14s ease-in-out infinite alternate;
+}
+
+.rk-neon-beam--2 {
+    bottom: 20%;
+    right: -20%;
+    transform: rotate(9deg);
+    animation: rkNeonSweepB 17s ease-in-out infinite alternate;
+}
+
+.rk-neon-ring {
+    position: absolute;
+    top: 50%;
+    left: 52%;
+    width: min(920px, 85vw);
+    height: min(920px, 85vw);
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 80px rgba(255, 255, 255, 0.04), 0 0 60px rgba(255, 255, 255, 0.04);
+    transform: translate(-50%, -50%);
+    animation: rkNeonPulse 12s ease-in-out infinite;
+}
+
+.rk-neon-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at 50% 45%, black 22%, transparent 78%);
+}
+
+@keyframes rkNeonFloatA {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(90px, 60px, 0) scale(1.12); }
+}
+
+@keyframes rkNeonFloatB {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(-85px, 70px, 0) scale(1.08); }
+}
+
+@keyframes rkNeonFloatC {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(70px, -65px, 0) scale(1.1); }
+}
+
+@keyframes rkNeonSweepA {
+    0% { transform: translate3d(-6vw, 0, 0) rotate(-11deg); opacity: 0.25; }
+    100% { transform: translate3d(28vw, 4vh, 0) rotate(-8deg); opacity: 0.55; }
+}
+
+@keyframes rkNeonSweepB {
+    0% { transform: translate3d(6vw, 0, 0) rotate(9deg); opacity: 0.22; }
+    100% { transform: translate3d(-24vw, -5vh, 0) rotate(6deg); opacity: 0.5; }
+}
+
+@keyframes rkNeonPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.55; }
+    50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.9; }
+}
+
+/* Matte Frosted Glass ("Glass Doff") surface */
+.rk-doff-glass {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.055) 48%, rgba(18, 20, 26, 0.52) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 28px 70px -30px rgba(0, 0, 0, 0.85),
+        0 0 36px -18px rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(28px) saturate(135%);
+    -webkit-backdrop-filter: blur(28px) saturate(135%);
+}
+
+/* Top compact room bar */
+.rk-avail-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.rk-avail-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+}
+
+.rk-avail-head-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.rk-avail-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.rk-avail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.rk-avail-back:hover {
+    color: #fff;
+}
+
+.rk-avail-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.rk-avail-title-row h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.rk-avail-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    padding: 5px 12px;
+    color: #f4f4f5;
+    font-size: 0.78rem;
+}
+
+.rk-avail-chip--live {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.rk-avail-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6ee7b7;
+    box-shadow: 0 0 10px rgba(110, 231, 183, 0.85);
+}
+
+.rk-avail-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #0b0c10;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow:
+        0 0 28px rgba(255, 255, 255, 0.28),
+        0 12px 28px -12px rgba(0, 0, 0, 0.7);
+    transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.rk-avail-cta:hover {
+    background: #fff;
+    transform: translateY(-1px);
+    box-shadow:
+        0 0 36px rgba(255, 255, 255, 0.42),
+        0 16px 32px -12px rgba(0, 0, 0, 0.75);
+}
+
+/* Main 2-column calendar + hourly timeline layout */
+.rk-avail-grid {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.rk-avail-sidebar {
+    position: sticky;
+    top: 102px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Monthly calendar card */
+.rk-cal-card {
+    padding: 20px;
+}
+
+.rk-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.rk-cal-month {
+    color: #fff;
+    font-size: 0.98rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.rk-cal-nav {
+    display: flex;
+    gap: 6px;
+}
+
+.rk-cal-nav button {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4f4f5;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+.rk-cal-nav button svg,
+.rk-timeline-day-btn svg,
+.rk-modal-close svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.rk-cal-nav button:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.34);
+}
+
+.rk-cal-weekdays,
+.rk-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.rk-cal-weekdays {
+    margin-bottom: 8px;
+}
+
+.rk-cal-weekdays span {
+    text-align: center;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.48);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.rk-cal-day {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.rk-cal-day:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.rk-cal-day.is-outside {
+    color: rgba(255, 255, 255, 0.25);
+}
+
+.rk-cal-day.is-today {
+    border-color: rgba(255, 255, 255, 0.38);
+}
+
+.rk-cal-day.is-selected {
+    background: #fff;
+    color: #090a0d;
+    font-weight: 500;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
+}
+
+.rk-cal-quick {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rk-cal-quick button {
+    flex: 1;
+    min-height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e4e4e7;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.rk-cal-quick button:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+}
+
+/* Sidebar summary card */
+.rk-summary-card {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.rk-summary-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.rk-summary-stat {
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.rk-summary-stat span {
+    display: block;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.rk-summary-stat strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: #fff;
+}
+
+.rk-legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.74);
+}
+
+.rk-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.rk-legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+}
+
+.rk-legend-swatch--approved {
+    background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+.rk-legend-swatch--pending {
+    background: #fbbf24;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+}
+
+.rk-legend-swatch--free {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.rk-status-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 18px;
+    color: #f4f4f5;
+    font-size: 0.86rem;
+    font-weight: 500;
+}
+
+/* Hourly Timeline Board (05:00 - 24:00) */
+.rk-timeline-card {
+    padding: 20px 22px 24px;
+}
+
+.rk-timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rk-timeline-date-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rk-timeline-date-wrap h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+
+.rk-timeline-day-btn {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+.rk-timeline-day-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.36);
+}
+
+.rk-timeline-hint {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.rk-timeline-empty-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.84rem;
+}
+
+/* Grid tracks */
+.rk-timeline-body {
+    position: relative;
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+}
+
+.rk-timeline-hours {
+    display: flex;
+    flex-direction: column;
+}
+
+.rk-timeline-hour-label {
+    height: 56px;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 2px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.rk-timeline-hour-label--end {
+    height: 18px;
+}
+
+.rk-timeline-canvas {
+    position: relative;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rk-timeline-slot-row {
+    position: relative;
+    height: 56px;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    background: transparent;
+    text-align: left;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: pointer;
+    transition: background 150ms ease;
+}
+
+.rk-timeline-slot-row:last-of-type {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.rk-timeline-slot-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px dashed rgba(255, 255, 255, 0.045);
+    pointer-events: none;
+}
+
+.rk-timeline-slot-row:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.rk-timeline-slot-cta {
+    opacity: 0;
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 3px 10px;
+    transition: opacity 140ms ease;
+}
+
+.rk-timeline-slot-row:hover .rk-timeline-slot-cta {
+    opacity: 1;
+}
+
+/* Hanging Frosted-Glass Booking Cards (Nulox-inspired hanging stem + luminous node) */
+.rk-booking-block {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    z-index: 4;
+    padding: 12px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 52%, rgba(16, 18, 24, 0.72) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 18px 40px -18px rgba(0, 0, 0, 0.85),
+        0 0 26px -10px rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    overflow: visible;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.rk-booking-block:hover {
+    transform: translateY(-2px);
+}
+
+/* Hanging luminous stem & pin node */
+.rk-booking-stem {
+    position: absolute;
+    top: -14px;
+    left: 26px;
+    width: 1.5px;
+    height: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.85));
+    pointer-events: none;
+}
+
+.rk-booking-pin {
+    position: absolute;
+    top: -4px;
+    left: 22.5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+}
+
+.rk-booking-block--approved {
+    border-color: rgba(110, 231, 183, 0.42);
+    background: linear-gradient(145deg, rgba(52, 211, 153, 0.22) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(12, 22, 20, 0.74) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(167, 243, 208, 0.42),
+        0 18px 40px -18px rgba(0, 0, 0, 0.85),
+        0 0 28px -10px rgba(52, 211, 153, 0.36);
+}
+
+.rk-booking-block--approved .rk-booking-pin {
+    background: #6ee7b7;
+    box-shadow: 0 0 12px 2px rgba(52, 211, 153, 0.9);
+}
+
+.rk-booking-block--approved .rk-booking-stem {
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.15), rgba(110, 231, 183, 0.9));
+}
+
+.rk-booking-block--pending {
+    border-color: rgba(251, 191, 36, 0.42);
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.22) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(26, 20, 10, 0.74) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(253, 230, 138, 0.4),
+        0 18px 40px -18px rgba(0, 0, 0, 0.85),
+        0 0 28px -10px rgba(251, 191, 36, 0.34);
+}
+
+.rk-booking-block--pending .rk-booking-pin {
+    background: #fcd34d;
+    box-shadow: 0 0 12px 2px rgba(251, 191, 36, 0.9);
+}
+
+.rk-booking-block--pending .rk-booking-stem {
+    background: linear-gradient(180deg, rgba(251, 191, 36, 0.15), rgba(253, 224, 71, 0.9));
+}
+
+.rk-booking-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.rk-booking-event {
+    margin: 0;
+    color: #fff;
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.rk-booking-org {
+    margin: 2px 0 0;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 0.8rem;
+}
+
+.rk-booking-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.rk-booking-time-pill {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.34);
+    padding: 3px 10px;
+    color: #f4f4f5;
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Booking Pop-up Glass Modal */
+.rk-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(4, 5, 8, 0.56);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    animation: rkModalFade 180ms ease-out;
+}
+
+@keyframes rkModalFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.rk-modal-card {
+    position: relative;
+    width: min(680px, 100%);
+    max-height: calc(100svh - 40px);
+    overflow-y: auto;
+    padding: 26px 28px;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: linear-gradient(155deg, rgba(32, 35, 44, 0.78) 0%, rgba(16, 18, 24, 0.84) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 34px 90px -24px rgba(0, 0, 0, 0.92),
+        0 0 48px -18px rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(32px) saturate(145%);
+    -webkit-backdrop-filter: blur(32px) saturate(145%);
+    animation: rkModalPop 200ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+@keyframes rkModalPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rk-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.rk-modal-head h2 {
+    margin: 4px 0 0;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 500;
+}
+
+.rk-modal-head p {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.84rem;
+}
+
+.rk-modal-close {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.rk-modal-close:hover {
+    background: #fff;
+    color: #111;
+}
+
+.rk-modal-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.rk-modal-step-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-align: left;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.rk-modal-step-pill.is-active {
+    border-color: rgba(255, 255, 255, 0.36);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.rk-modal-step-pill.is-done {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.rk-modal-preview {
+    margin: 14px 0 18px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.86rem;
+}
+
+.rk-modal-notice {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border: 1px solid rgba(251, 191, 36, 0.34);
+    border-radius: 14px;
+    background: rgba(251, 191, 36, 0.12);
+    color: #fde68a;
+    font-size: 0.8rem;
+}
+
+.rk-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 960px) {
+    .rk-avail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rk-avail-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .rk-avail-header {
+        padding: 16px;
+    }
+
+    .rk-timeline-card {
+        padding: 16px;
+    }
+
+    .rk-timeline-body {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .rk-modal-card {
+        padding: 20px 18px;
+    }
+
+    .rk-modal-steps {
+        grid-template-columns: 1fr;
+    }
+}
