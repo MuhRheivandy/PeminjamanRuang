@@ -1,3 +1,4 @@
+import '../../css/admin-shell.css';
 import BorderGlow from '@/Components/BorderGlow';
 import DashboardGooeyNav from '@/Components/DashboardGooeyNav';
 import GridScan from '@/Components/GridScan';
@@ -6,12 +7,90 @@ import { useEffect, useState } from 'react';
 
 let hasPlayedGridIntro = false;
 
-const adminLinks = [
-    ['Ringkasan', 'admin.dashboard'],
-    ['Pengajuan Masuk', 'admin.bookings.index'],
-    ['Jadwal', 'admin.schedule'],
-    ['Gedung', 'admin.buildings.index'],
-    ['Ruangan', 'admin.rooms.index'],
+function getInitials(name = '') {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+
+    if (!parts.length) {
+        return 'A';
+    }
+
+    if (parts.length === 1) {
+        return parts[0].slice(0, 2).toUpperCase();
+    }
+
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+function AdminNavIcon({ name }) {
+    switch (name) {
+        case 'dashboard':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.8" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.8" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.8" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.8" />
+                </svg>
+            );
+        case 'inbox':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 13h4l2 3h4l2-3h4" />
+                    <path d="M5.4 5h13.2a1.6 1.6 0 011.55 1.2L21 13v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5l.85-6.8A1.6 1.6 0 015.4 5z" />
+                </svg>
+            );
+        case 'schedule':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M3 10h18" />
+                </svg>
+            );
+        case 'buildings':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 20h16M6 20V5a1 1 0 011-1h10a1 1 0 011 1v15" />
+                    <path d="M10 9h1M13 9h1M10 13h1M13 13h1M11 20v-3h2v3" />
+                </svg>
+            );
+        case 'rooms':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 20V5a1 1 0 011-1h12a1 1 0 011 1v15" />
+                    <path d="M3 20h18M15 12h.01" />
+                </svg>
+            );
+        case 'profile':
+        default:
+            return (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M5 19.5c1.6-3 4.2-4.5 7-4.5s5.4 1.5 7 4.5" />
+                </svg>
+            );
+    }
+}
+
+const adminNavGroups = [
+    {
+        label: 'Operasional',
+        items: [
+            ['Ringkasan', 'admin.dashboard', 'dashboard'],
+            ['Pengajuan Masuk', 'admin.bookings.index', 'inbox'],
+            ['Jadwal', 'admin.schedule', 'schedule'],
+        ],
+    },
+    {
+        label: 'Master Data',
+        items: [
+            ['Gedung', 'admin.buildings.index', 'buildings'],
+            ['Ruangan', 'admin.rooms.index', 'rooms'],
+        ],
+    },
+    {
+        label: 'Akun',
+        items: [['Profil', 'profile.edit', 'profile']],
+    },
 ];
 
 function LogoutIcon() {
@@ -39,6 +118,7 @@ export default function AuthenticatedLayout({
     });
     const [logoutModalOpen, setLogoutModalOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     useEffect(() => {
         if (!logoutModalOpen) {
@@ -70,78 +150,190 @@ export default function AuthenticatedLayout({
         );
     };
 
-    if (admin) {
-        const navigation = adminLinks.map(([label, name]) => (
-            <Link
-                key={name}
-                href={route(name)}
-                className={`nav-link ${
-                    route().current(name) ||
-                    route().current(name.replace('.index', '.*'))
-                        ? 'active'
-                        : ''
-                }`}
+    const logoutModal = logoutModalOpen && (
+        <div
+            className="rk-logout-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rk-logout-title"
+            data-grid-scan-ignore
+            onClick={() => {
+                if (!loggingOut) {
+                    setLogoutModalOpen(false);
+                }
+            }}
+        >
+            <div
+                className="rk-logout-card"
+                onClick={(event) => event.stopPropagation()}
             >
-                {label}
-            </Link>
-        ));
+                <div className="rk-logout-badge" aria-hidden="true">
+                    <LogoutIcon />
+                </div>
+                <h2 id="rk-logout-title" className="rk-logout-title">
+                    Keluar dari akun?
+                </h2>
+                <p className="rk-logout-text">
+                    Anda akan mengakhiri sesi sebagai{' '}
+                    <span>{auth.user.name}</span>. Anda perlu masuk kembali
+                    untuk mengakses RuangKampus.
+                </p>
+                <div className="rk-logout-actions">
+                    <button
+                        type="button"
+                        className="rk-logout-btn rk-logout-btn--cancel"
+                        onClick={() => setLogoutModalOpen(false)}
+                        disabled={loggingOut}
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="button"
+                        className="rk-logout-btn rk-logout-btn--confirm"
+                        onClick={handleConfirmLogout}
+                        disabled={loggingOut}
+                    >
+                        {loggingOut ? 'Keluar...' : 'Ya, keluar'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
 
+    if (admin) {
         return (
-            <div className="page-bg">
-                <nav className="app-nav">
-                    <div className="container-app nav-row">
-                        <Link
-                            className="brand"
-                            href={route('admin.dashboard')}
+            <div
+                className={`admin-console${logoutModalOpen ? ' is-logout-open' : ''}`}
+            >
+                <div className="admin-mobile-bar">
+                    <Link
+                        className="admin-brand"
+                        href={route('admin.dashboard')}
+                    >
+                        <span className="admin-brand-mark">R</span>
+                        <span>RuangKampus</span>
+                    </Link>
+                    <button
+                        type="button"
+                        className="admin-mobile-menu-btn"
+                        aria-label="Buka navigasi admin"
+                        onClick={() => setMobileMenuOpen((prev) => !prev)}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            aria-hidden="true"
                         >
-                            <span className="brand-mark">R</span>
+                            <path d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div
+                    className={`admin-drawer-backdrop${mobileMenuOpen ? ' is-open' : ''}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                />
+
+                <aside
+                    className={`admin-sidebar${mobileMenuOpen ? ' is-open' : ''}`}
+                >
+                    <div className="admin-brand-row">
+                        <Link
+                            className="admin-brand"
+                            href={route('admin.dashboard')}
+                            onClick={() => setMobileMenuOpen(false)}
+                        >
+                            <span className="admin-brand-mark">R</span>
                             <span>RuangKampus</span>
                         </Link>
-                        <Link
-                            className="nav-link ml-auto hidden sm:block"
-                            href={route('profile.edit')}
-                        >
-                            {auth.user.name}
-                        </Link>
-                        <Link
-                            as="button"
-                            method="post"
-                            href={route('logout')}
-                            className="btn btn-light hidden sm:inline-flex"
-                        >
-                            Keluar
-                        </Link>
+                        <span className="admin-role-tag">Admin</span>
                     </div>
-                </nav>
 
-                <div className="container-app page-pad">
-                    <div className="admin-shell">
-                        <aside className="glass admin-side">
-                            {navigation}
-                            <Link
-                                className="nav-link"
-                                href={route('profile.edit')}
+                    <nav
+                        className="admin-nav-groups"
+                        aria-label="Navigasi admin"
+                    >
+                        {adminNavGroups.map((group) => (
+                            <div key={group.label}>
+                                <div className="admin-nav-group-label">
+                                    {group.label}
+                                </div>
+                                <div className="admin-nav-list">
+                                    {group.items.map(([label, name, icon]) => {
+                                        const isActive =
+                                            route().current(name) ||
+                                            (name.endsWith('.index') &&
+                                                route().current(
+                                                    name.replace('.index', '.*'),
+                                                ));
+
+                                        return (
+                                            <Link
+                                                key={name}
+                                                href={route(name)}
+                                                onClick={() =>
+                                                    setMobileMenuOpen(false)
+                                                }
+                                                className={`admin-nav-item${isActive ? ' is-active' : ''}`}
+                                            >
+                                                <AdminNavIcon name={icon} />
+                                                <span>{label}</span>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </nav>
+
+                    <div className="admin-sidebar-footer">
+                        <div className="admin-user-card">
+                            <span
+                                className="admin-user-avatar"
+                                aria-hidden="true"
                             >
-                                Profil
-                            </Link>
-                            <Link
-                                as="button"
-                                method="post"
-                                href={route('logout')}
-                                className="nav-link"
+                                {getInitials(auth.user.name)}
+                            </span>
+                            <div className="admin-user-meta">
+                                <div className="admin-user-name">
+                                    {auth.user.name}
+                                </div>
+                                <div className="admin-user-email">
+                                    {auth.user.email}
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                className="admin-logout-btn"
+                                aria-label="Keluar dari akun admin"
+                                title="Keluar"
+                                onClick={() => {
+                                    setMobileMenuOpen(false);
+                                    setLogoutModalOpen(true);
+                                }}
                             >
-                                Keluar
-                            </Link>
-                        </aside>
-                        <main>
-                            {header}
-                            {flash?.success && (
-                                <div className="flash">{flash.success}</div>
-                            )}
-                            {children}
-                        </main>
+                                <LogoutIcon />
+                            </button>
+                        </div>
                     </div>
+                </aside>
+
+                <div className="admin-main-wrap">
+                    <main className="admin-main-inner">
+                        {header}
+                        {flash?.success && (
+                            <div className="flash">{flash.success}</div>
+                        )}
+                        {children}
+                    </main>
                 </div>
+
+                {logoutModal}
             </div>
         );
     }
@@ -246,55 +438,7 @@ export default function AuthenticatedLayout({
                 </main>
             </div>
 
-            {logoutModalOpen && (
-                <div
-                    className="rk-logout-backdrop"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="rk-logout-title"
-                    data-grid-scan-ignore
-                    onClick={() => {
-                        if (!loggingOut) {
-                            setLogoutModalOpen(false);
-                        }
-                    }}
-                >
-                    <div
-                        className="rk-logout-card"
-                        onClick={(event) => event.stopPropagation()}
-                    >
-                        <div className="rk-logout-badge" aria-hidden="true">
-                            <LogoutIcon />
-                        </div>
-                        <h2 id="rk-logout-title" className="rk-logout-title">
-                            Keluar dari akun?
-                        </h2>
-                        <p className="rk-logout-text">
-                            Anda akan mengakhiri sesi sebagai{' '}
-                            <span>{auth.user.name}</span>. Anda perlu masuk
-                            kembali untuk mengakses peminjaman ruang.
-                        </p>
-                        <div className="rk-logout-actions">
-                            <button
-                                type="button"
-                                className="rk-logout-btn rk-logout-btn--cancel"
-                                onClick={() => setLogoutModalOpen(false)}
-                                disabled={loggingOut}
-                            >
-                                Batal
-                            </button>
-                            <button
-                                type="button"
-                                className="rk-logout-btn rk-logout-btn--confirm"
-                                onClick={handleConfirmLogout}
-                                disabled={loggingOut}
-                            >
-                                {loggingOut ? 'Keluar...' : 'Ya, keluar'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {logoutModal}
         </div>
     );
 }
