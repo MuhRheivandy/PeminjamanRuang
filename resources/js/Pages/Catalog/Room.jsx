@@ -331,37 +331,10 @@ export default function Room({ room, date, schedule }) {
             <Head title={`Ketersediaan ${room.name}`} />
 
             <div className="rk-avail-page">
-                <section className="rk-doff-glass rk-avail-header">
-                    <div className="rk-avail-head-left">
-                        <div className="rk-avail-breadcrumb">
-                            <Link
-                                className="rk-avail-back"
-                                href={route(
-                                    'buildings.show',
-                                    room.building.slug,
-                                )}
-                            >
-                                ← Gedung {room.building.name}
-                            </Link>
-                            <span>•</span>
-                            <span>Cek ketersediaan</span>
-                        </div>
-                        <div className="rk-avail-title-row">
-                            <h1>{room.name}</h1>
-                            <span className="rk-avail-chip">
-                                Kapasitas {room.capacity} orang
-                            </span>
-                        </div>
-                    </div>
-
-                    <button
-                        type="button"
-                        className="rk-avail-cta"
-                        onClick={() => openBookingModal('08:00', '09:00')}
-                    >
-                        + Ajukan peminjaman
-                    </button>
-                </section>
+                <div className="rk-sidebar-title">
+                    <h1>{room.name}</h1>
+                    <p>Kapasitas {room.capacity} orang</p>
+                </div>
 
                 <div className="rk-avail-grid">
                     <aside className="rk-avail-sidebar">
@@ -467,6 +440,14 @@ export default function Room({ room, date, schedule }) {
                                     : 'Tersedia penuh hari ini'}
                             </span>
                         </section>
+
+                        <Link
+                            className="rk-doff-glass rk-sidebar-back"
+                            href={route('buildings.show', room.building.slug)}
+                        >
+                            <ChevronLeftIcon />
+                            <span>Kembali ke Gedung {room.building.name}</span>
+                        </Link>
                     </aside>
 
                     <section className="rk-doff-glass rk-timeline-card">
@@ -508,7 +489,8 @@ export default function Room({ room, date, schedule }) {
                             </div>
                         ) : null}
 
-                        <div className="rk-timeline-body">
+                        <div className="rk-timeline-scroll">
+                            <div className="rk-timeline-body">
                             <div className="rk-timeline-hours">
                                 {HOURS.map((hour) => (
                                     <div
@@ -600,6 +582,7 @@ export default function Room({ room, date, schedule }) {
                                     );
                                 })}
                             </div>
+                        </div>
                         </div>
                     </section>
                 </div>

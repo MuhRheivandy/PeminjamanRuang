@@ -2,10 +2,30 @@
 
 .borrower-shell--neon {
     background: #020203;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .borrower-shell--neon .container-app {
     width: min(1420px, calc(100% - 40px));
+}
+
+.borrower-shell--neon .borrower-content {
+    flex: 1;
+    min-height: 0;
+    padding-top: 22px;
+    padding-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+}
+
+.borrower-shell--neon .borrower-content > main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .rk-neon-white-bg {
@@ -149,9 +169,11 @@
 
 /* Top compact room bar */
 .rk-avail-page {
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 14px;
 }
 
 .rk-avail-header {
@@ -262,23 +284,44 @@
 
 /* Main 2-column calendar + hourly timeline layout */
 .rk-avail-grid {
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: 320px minmax(0, 1fr);
     gap: 22px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .rk-avail-sidebar {
-    position: sticky;
-    top: 102px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
+    min-height: 0;
+}
+
+.rk-sidebar-title {
+    flex: none;
+    padding: 0 4px;
+}
+
+.rk-sidebar-title h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.55rem, 2.2vw, 1.95rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.rk-sidebar-title p {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.88rem;
 }
 
 /* Monthly calendar card */
 .rk-cal-card {
-    padding: 20px;
+    padding: 16px 18px;
 }
 
 .rk-cal-head {
@@ -286,7 +329,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .rk-cal-month {
@@ -495,9 +538,78 @@
     font-weight: 500;
 }
 
-/* Hourly Timeline Board (05:00 - 24:00) */
+.rk-sidebar-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border-radius: 18px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.rk-sidebar-back svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 180ms ease;
+}
+
+.rk-sidebar-back:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #111;
+    transform: translateY(-1px);
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.25);
+}
+
+.rk-sidebar-back:hover svg {
+    transform: translateX(-2px);
+}
+
+/* Hourly Timeline Board (05:00 - 22:00) */
 .rk-timeline-card {
-    padding: 20px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 18px 22px 16px;
+}
+
+.rk-timeline-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-top: 12px;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.rk-timeline-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.rk-timeline-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.rk-timeline-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.rk-timeline-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.36);
 }
 
 .rk-timeline-head {
@@ -564,7 +676,7 @@
 /* Grid tracks */
 .rk-timeline-body {
     position: relative;
-    margin-top: 16px;
+    margin-top: 4px;
     display: grid;
     grid-template-columns: 74px minmax(0, 1fr);
 }
@@ -630,17 +742,27 @@
 
 .rk-timeline-slot-cta {
     opacity: 0;
+    transform: translateX(4px);
     font-size: 0.74rem;
-    color: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
-    padding: 3px 10px;
-    transition: opacity 140ms ease;
+    padding: 4px 12px;
+    transition: opacity 150ms ease, transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .rk-timeline-slot-row:hover .rk-timeline-slot-cta {
     opacity: 1;
+    transform: translateX(0);
+}
+
+.rk-timeline-slot-row:hover .rk-timeline-slot-cta:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #111;
+    transform: scale(1.03);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
 }
 
 /* Hanging Frosted-Glass Booking Cards (Nulox-inspired hanging stem + luminous node) */
@@ -914,12 +1036,28 @@
 }
 
 @media (max-width: 960px) {
+    .borrower-shell--neon {
+        height: auto;
+        min-height: 100svh;
+        overflow: visible;
+    }
+
+    .borrower-shell--neon .borrower-content {
+        height: auto;
+    }
+
     .rk-avail-grid {
         grid-template-columns: 1fr;
     }
 
-    .rk-avail-sidebar {
-        position: static;
+    .rk-timeline-card {
+        height: auto;
+        overflow: visible;
+    }
+
+    .rk-timeline-scroll {
+        overflow-y: visible;
+        padding-right: 0;
     }
 }
 
