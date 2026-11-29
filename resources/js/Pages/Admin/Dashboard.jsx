@@ -366,10 +366,18 @@ export default function Dashboard({
 
                 {/* Right Docked Sidebar Bar: Calendar + Analytics Widgets */}
                 <aside className="admin-master-rightbar admin-dash-rightbar">
-                    <section
-                        className="admin-right-card admin-glow-card rk-calendar-card"
-                        onMouseMove={handleCardGlowMove}
-                    >
+                    <div className="admin-dash-rightbar-top">
+                        <div className="admin-dash-rightbar-head">
+                            <span className="admin-panel-eyebrow">
+                                Ringkasan cepat
+                            </span>
+                            <h2>Kalender &amp; Analitik</h2>
+                        </div>
+
+                        <section
+                            className="admin-right-card admin-glow-card rk-calendar-card"
+                            onMouseMove={handleCardGlowMove}
+                        >
                         <div className="rk-cal-head">
                             <h2>
                                 {formatMonthTitle(
@@ -451,6 +459,7 @@ export default function Dashboard({
                             </button>
                         )}
                     </section>
+                    </div>
 
                     {/* Widget 1: 7-Day Trend Bar Chart */}
                     <section

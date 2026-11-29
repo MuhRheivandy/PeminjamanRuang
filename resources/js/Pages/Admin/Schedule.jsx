@@ -21,6 +21,18 @@ function ChevronLeftIcon() {
     );
 }
 
+const handleCardGlowMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty(
+        '--mx',
+        `${event.clientX - rect.left}px`,
+    );
+    event.currentTarget.style.setProperty(
+        '--my',
+        `${event.clientY - rect.top}px`,
+    );
+};
+
 function ChevronRightIcon() {
     return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -321,7 +333,10 @@ export default function Schedule({
                         </span>
                     </div>
 
-                    <section className="admin-timeline-card">
+                    <section
+                        className="admin-timeline-card admin-glow-card"
+                        onMouseMove={handleCardGlowMove}
+                    >
                         <div className="admin-timeline-head">
                             <div className="admin-timeline-date-nav">
                                 <button
@@ -507,7 +522,10 @@ export default function Schedule({
                         />
                     </div>
 
-                    <section className="admin-right-card rk-calendar-card">
+                    <section
+                        className="admin-right-card admin-glow-card rk-calendar-card"
+                        onMouseMove={handleCardGlowMove}
+                    >
                         <div className="rk-cal-head">
                             <h2>
                                 {formatMonthTitle(
@@ -574,7 +592,10 @@ export default function Schedule({
                         </div>
                     </section>
 
-                    <section className="admin-right-card rk-summary-card">
+                    <section
+                        className="admin-right-card admin-glow-card rk-summary-card"
+                        onMouseMove={handleCardGlowMove}
+                    >
                         <div className="admin-schedule-stats">
                             <div className="rk-summary-stat">
                                 <span>Total aktif</span>

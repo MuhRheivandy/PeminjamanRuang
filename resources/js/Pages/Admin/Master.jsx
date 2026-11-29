@@ -31,6 +31,18 @@ function CloseIcon() {
     );
 }
 
+const handleCardGlowMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty(
+        '--mx',
+        `${event.clientX - rect.left}px`,
+    );
+    event.currentTarget.style.setProperty(
+        '--my',
+        `${event.clientY - rect.top}px`,
+    );
+};
+
 function ImagePlaceholderIcon() {
     return (
         <svg
@@ -327,8 +339,11 @@ export default function Master({ buildings = [] }) {
                         </div>
                     )}
 
-                    <section className="glass admin-master-panel">
-                        <div className="admin-master-panel-head admin-master-panel-head--rooms">
+                    <div className="admin-master-rooms-plain">
+                        <div
+                            className="admin-master-rooms-plain-head admin-glow-card"
+                            onMouseMove={handleCardGlowMove}
+                        >
                             <div className="min-w-0">
                                 <span className="admin-panel-eyebrow">
                                     Daftar ruangan
@@ -366,7 +381,8 @@ export default function Master({ buildings = [] }) {
                                 {rooms.map((room) => (
                                     <div
                                         key={room.id}
-                                        className="admin-room-item"
+                                        className="admin-room-item admin-glow-card"
+                                        onMouseMove={handleCardGlowMove}
                                     >
                                         <div className="admin-room-thumb">
                                             {room.image_path ? (
@@ -384,17 +400,6 @@ export default function Master({ buildings = [] }) {
                                         <div className="admin-room-info">
                                             <div className="admin-room-title-row">
                                                 <h3>{room.name}</h3>
-                                                <span
-                                                    className={`admin-master-status ${
-                                                        room.archived_at
-                                                            ? 'is-archived'
-                                                            : 'is-active'
-                                                    }`}
-                                                >
-                                                    {room.archived_at
-                                                        ? 'Diarsipkan'
-                                                        : 'Aktif'}
-                                                </span>
                                             </div>
                                             <div className="admin-room-meta">
                                                 <span>{room.room_type}</span>
@@ -413,6 +418,20 @@ export default function Master({ buildings = [] }) {
                                                     </>
                                                 )}
                                             </div>
+                                        </div>
+
+                                        <div className="admin-room-status-col">
+                                            <span
+                                                className={`admin-master-status ${
+                                                    room.archived_at
+                                                        ? 'is-archived'
+                                                        : 'is-active'
+                                                }`}
+                                            >
+                                                {room.archived_at
+                                                    ? 'Diarsipkan'
+                                                    : 'Aktif'}
+                                            </span>
                                         </div>
 
                                         <div className="admin-room-actions">
@@ -453,7 +472,7 @@ export default function Master({ buildings = [] }) {
                                 text="Klik Tambah ruangan untuk menambahkan ruang baru beserta fotonya."
                             />
                         )}
-                    </section>
+                    </div>
                 </div>
 
                 {/* Right Docked Sidebar Bar: Buildings */}
@@ -499,7 +518,8 @@ export default function Master({ buildings = [] }) {
                                                 );
                                             }
                                         }}
-                                        className={`admin-building-item${isSelected ? ' is-selected' : ''}`}
+                                        className={`admin-building-item admin-glow-card${isSelected ? ' is-selected' : ''}`}
+                                        onMouseMove={handleCardGlowMove}
                                     >
                                         <div className="admin-building-item-top">
                                             <div className="min-w-0">
