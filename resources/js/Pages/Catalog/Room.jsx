@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 const START_HOUR = 5;
 const END_HOUR = 22;
-const HOUR_HEIGHT = 56;
+const HOUR_HEIGHT = 64;
 const TOTAL_HOURS = END_HOUR - START_HOUR;
 const HOURS = Array.from({ length: TOTAL_HOURS }, (_, i) => START_HOUR + i);
 const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -44,6 +44,24 @@ function CloseIcon() {
         </svg>
     );
 }
+
+const handleEdgeGlowMove = (event) => {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const edgeDist = Math.min(x, y, rect.width - x, rect.height - y);
+    const threshold = Math.min(72, Math.min(rect.width, rect.height) * 0.42);
+    const intensity = Math.max(0, Math.min(1, 1 - edgeDist / threshold));
+
+    el.style.setProperty('--mx', `${x}px`);
+    el.style.setProperty('--my', `${y}px`);
+    el.style.setProperty('--edge-glow', intensity.toFixed(3));
+};
+
+const handleEdgeGlowLeave = (event) => {
+    event.currentTarget.style.setProperty('--edge-glow', '0');
+};
 
 const makeUuid = () => {
     if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -137,7 +155,12 @@ export default function Room({ room, date, schedule }) {
     const user = usePage().props.auth.user;
     const todayIso = useMemo(() => jakartaTodayIso(), []);
     const minBookableDate = useMemo(() => addDaysIso(todayIso, 1), [todayIso]);
-    const isBookableDate = date >= minBookableDate;
+    const maintenanceReason = room.building?.is_maintenance
+        ? room.building.maintenance_reason || 'Gedung sedang dalam perbaikan.'
+        : room.is_maintenance
+          ? room.maintenance_reason || 'Ruangan sedang dalam perbaikan.'
+          : null;
+    const isBookableDate = date >= minBookableDate && !maintenanceReason;
     const selectedDateObj = useMemo(() => parseIsoDate(date), [date]);
 
     const [viewMonth, setViewMonth] = useState({
@@ -408,7 +431,11 @@ export default function Room({ room, date, schedule }) {
 
                 <div className="rk-avail-grid">
                     <aside className="rk-avail-sidebar">
-                        <section className="rk-doff-glass rk-cal-card">
+                        <section
+                            className="rk-doff-glass rk-edge-glow rk-cal-card"
+                            onMouseMove={handleEdgeGlowMove}
+                            onMouseLeave={handleEdgeGlowLeave}
+                        >
                             <div className="rk-cal-head">
                                 <span className="rk-cal-month">
                                     {formatMonthTitle(
@@ -475,7 +502,11 @@ export default function Room({ room, date, schedule }) {
                             </div>
                         </section>
 
-                        <section className="rk-doff-glass rk-summary-card">
+                        <section
+                            className="rk-doff-glass rk-edge-glow rk-summary-card"
+                            onMouseMove={handleEdgeGlowMove}
+                            onMouseLeave={handleEdgeGlowLeave}
+                        >
                             <div className="rk-summary-stats">
                                 <div className="rk-summary-stat">
                                     <span>Tersedia</span>
@@ -502,7 +533,11 @@ export default function Room({ room, date, schedule }) {
                             </div>
                         </section>
 
-                        <section className="rk-doff-glass rk-status-card">
+                        <section
+                            className="rk-doff-glass rk-edge-glow rk-status-card"
+                            onMouseMove={handleEdgeGlowMove}
+                            onMouseLeave={handleEdgeGlowLeave}
+                        >
                             <span className="rk-avail-dot" />
                             <span>
                                 {schedule.length
@@ -512,15 +547,21 @@ export default function Room({ room, date, schedule }) {
                         </section>
 
                         <Link
-                            className="rk-doff-glass rk-sidebar-back"
+                            className="rk-doff-glass rk-edge-glow rk-sidebar-back"
                             href={route('buildings.show', room.building.slug)}
+                            onMouseMove={handleEdgeGlowMove}
+                            onMouseLeave={handleEdgeGlowLeave}
                         >
                             <ChevronLeftIcon />
                             <span>Kembali ke Gedung {room.building.name}</span>
                         </Link>
                     </aside>
 
-                    <section className="rk-doff-glass rk-timeline-card">
+                    <section
+                        className="rk-doff-glass rk-edge-glow rk-timeline-card"
+                        onMouseMove={handleEdgeGlowMove}
+                        onMouseLeave={handleEdgeGlowLeave}
+                    >
                         <div className="rk-timeline-head">
                             <div className="rk-timeline-date-wrap">
                                 <button
@@ -550,7 +591,14 @@ export default function Room({ room, date, schedule }) {
                             </span>
                         </div>
 
-                        {!isBookableDate ? (
+                        {maintenanceReason ? (
+                            <div className="rk-timeline-empty-banner rk-timeline-maint-banner">
+                                <span>
+                                    <strong>Ruangan dalam perbaikan:</strong>{' '}
+                                    {maintenanceReason}
+                                </span>
+                            </div>
+                        ) : !isBookableDate ? (
                             <div className="rk-timeline-empty-banner rk-timeline-locked-banner">
                                 <span>
                                     Pengajuan peminjaman minimal H-1 sebelum
@@ -626,7 +674,7 @@ export default function Room({ room, date, schedule }) {
                                     const heightPx = Math.max(
                                         52,
                                         ((endM - startM) / 60) * HOUR_HEIGHT -
-                                            6,
+                                            8,
                                     );
                                     const statusClass =
                                         item.status === 'approved'
@@ -638,7 +686,7 @@ export default function Room({ room, date, schedule }) {
                                             key={item.id}
                                             className={`rk-booking-block ${statusClass}`}
                                             style={{
-                                                top: `${topPx + 3}px`,
+                                                top: `${topPx + 4}px`,
                                                 height: `${heightPx}px`,
                                             }}
                                         >

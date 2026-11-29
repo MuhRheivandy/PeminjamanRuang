@@ -126,6 +126,38 @@ class AdminMasterController extends Controller
         return back()->with('success', 'Ruangan diarsipkan.');
     }
 
+    public function toggleBuildingMaintenance(Request $r, Building $building): RedirectResponse
+    {
+        $data = $r->validate([
+            'is_maintenance' => 'required|boolean',
+            'maintenance_reason' => 'nullable|required_if:is_maintenance,true|string|max:500',
+        ]);
+
+        $enabled = (bool) $data['is_maintenance'];
+        $building->update([
+            'is_maintenance' => $enabled,
+            'maintenance_reason' => $enabled ? trim((string) $data['maintenance_reason']) : null,
+        ]);
+
+        return back()->with('success', $enabled ? 'Status perbaikan gedung diaktifkan.' : 'Gedung kembali aktif.');
+    }
+
+    public function toggleRoomMaintenance(Request $r, Room $room): RedirectResponse
+    {
+        $data = $r->validate([
+            'is_maintenance' => 'required|boolean',
+            'maintenance_reason' => 'nullable|required_if:is_maintenance,true|string|max:500',
+        ]);
+
+        $enabled = (bool) $data['is_maintenance'];
+        $room->update([
+            'is_maintenance' => $enabled,
+            'maintenance_reason' => $enabled ? trim((string) $data['maintenance_reason']) : null,
+        ]);
+
+        return back()->with('success', $enabled ? 'Status perbaikan ruangan diaktifkan.' : 'Ruangan kembali aktif.');
+    }
+
     private function renderMaster(): Response
     {
         $buildings = Building::withCount('rooms')

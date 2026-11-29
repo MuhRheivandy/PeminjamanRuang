@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Room extends Model
 {
-    protected $fillable = ['building_id', 'name', 'slug', 'room_type', 'capacity', 'location_label', 'description', 'facilities', 'furniture_layout', 'image_path', 'archived_at'];
+    protected $fillable = ['building_id', 'name', 'slug', 'room_type', 'capacity', 'location_label', 'description', 'facilities', 'furniture_layout', 'image_path', 'archived_at', 'is_maintenance', 'maintenance_reason'];
 
-    protected $casts = ['facilities' => 'array', 'archived_at' => 'datetime'];
+    protected $casts = ['facilities' => 'array', 'archived_at' => 'datetime', 'is_maintenance' => 'boolean'];
 
     public function building()
     {

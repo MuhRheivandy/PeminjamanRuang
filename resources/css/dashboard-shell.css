@@ -1692,3 +1692,99 @@
         gap: 4px;
     }
 }
+
+
+/* Shared Edge-Only Rim Glow for Borrower Cards */
+.rk-edge-glow {
+    position: relative;
+}
+
+.rk-edge-glow::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(
+        180px circle at var(--mx, -200px) var(--my, -200px),
+        rgba(255, 255, 255, 0.92),
+        rgba(244, 244, 245, 0.45) 36%,
+        transparent 72%
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: var(--edge-glow, 0);
+    pointer-events: none;
+    transition: opacity 180ms ease;
+    z-index: 4;
+}
+
+.rk-edge-glow::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    padding: 4px;
+    background: radial-gradient(
+        190px circle at var(--mx, -200px) var(--my, -200px),
+        rgba(255, 255, 255, 0.34),
+        transparent 68%
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: blur(5px);
+    opacity: var(--edge-glow, 0);
+    pointer-events: none;
+    transition: opacity 180ms ease;
+    z-index: 3;
+}
+
+
+/* Borrower Maintenance Warning Styles */
+.rk-maint-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border: 1px solid rgba(248, 113, 113, .65);
+    border-radius: 999px;
+    background: rgba(239, 68, 68, .18);
+    color: #fca5a5;
+    font-size: .74rem;
+    font-weight: 500;
+    box-shadow: 0 0 16px -4px rgba(248, 113, 113, .65);
+}
+
+.rk-maint-box {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(248, 113, 113, .42);
+    border-radius: 14px;
+    background: rgba(239, 68, 68, .13);
+    color: #fecaca;
+    font-size: .8rem;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.rk-maint-box strong {
+    color: #fca5a5;
+    font-weight: 600;
+}
+
+.rk-building-link--disabled,
+.rk-swap-room-action--disabled {
+    border-color: rgba(248, 113, 113, .38) !important;
+    background: rgba(239, 68, 68, .14) !important;
+    color: #fca5a5 !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
+    transform: none !important;
+}

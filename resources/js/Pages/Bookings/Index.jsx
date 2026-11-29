@@ -26,6 +26,24 @@ const formatPaginationLabel = (label) => {
     return label;
 };
 
+const handleEdgeGlowMove = (event) => {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const edgeDist = Math.min(x, y, rect.width - x, rect.height - y);
+    const threshold = Math.min(72, Math.min(rect.width, rect.height) * 0.42);
+    const intensity = Math.max(0, Math.min(1, 1 - edgeDist / threshold));
+
+    el.style.setProperty('--mx', `${x}px`);
+    el.style.setProperty('--my', `${y}px`);
+    el.style.setProperty('--edge-glow', intensity.toFixed(3));
+};
+
+const handleEdgeGlowLeave = (event) => {
+    event.currentTarget.style.setProperty('--edge-glow', '0');
+};
+
 export default function Index({ bookings, filters }) {
     const currentStatus = filters.status || '';
 
@@ -53,8 +71,12 @@ export default function Index({ bookings, filters }) {
                     </Link>
                 }
             />
-            <div className="glass p-5">
-                <div className="mb-5 flex items-center gap-3">
+            <div
+                className="glass rk-edge-glow p-5"
+                onMouseMove={handleEdgeGlowMove}
+                onMouseLeave={handleEdgeGlowLeave}
+            >
+                <div className="relative z-30 mb-5 flex items-center gap-3">
                     <GlideSelect
                         options={STATUS_OPTIONS}
                         value={currentStatus}

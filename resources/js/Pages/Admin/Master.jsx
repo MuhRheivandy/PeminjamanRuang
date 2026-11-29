@@ -71,6 +71,7 @@ export default function Master({ buildings = [] }) {
 
     const [buildingModal, setBuildingModal] = useState(null); // null | { mode: 'create' | 'edit', item?: Building }
     const [roomModal, setRoomModal] = useState(null); // null | { mode: 'create' | 'edit', item?: Room }
+    const [maintenanceModal, setMaintenanceModal] = useState(null); // null | { kind: 'building' | 'room', item }
     const [archiveTarget, setArchiveTarget] = useState(null); // null | { kind: 'building' | 'room', item }
     const [archiving, setArchiving] = useState(false);
 
@@ -106,12 +107,19 @@ export default function Master({ buildings = [] }) {
         photo: null,
     });
 
+    const maintenanceForm = useForm({
+        is_maintenance: true,
+        maintenance_reason: '',
+    });
+
     const activeBuildings = useMemo(
         () => buildings.filter((b) => !b.archived_at),
         [buildings],
     );
 
-    const isAnyModalOpen = Boolean(buildingModal || roomModal || archiveTarget);
+    const isAnyModalOpen = Boolean(
+        buildingModal || roomModal || maintenanceModal || archiveTarget,
+    );
 
     useEffect(() => {
         if (!isAnyModalOpen) {
@@ -126,6 +134,8 @@ export default function Master({ buildings = [] }) {
                 closeBuildingModal();
             } else if (roomModal && !roomForm.processing) {
                 closeRoomModal();
+            } else if (maintenanceModal && !maintenanceForm.processing) {
+                closeMaintenanceModal();
             } else if (archiveTarget && !archiving) {
                 setArchiveTarget(null);
             }
@@ -137,9 +147,11 @@ export default function Master({ buildings = [] }) {
         isAnyModalOpen,
         buildingModal,
         roomModal,
+        maintenanceModal,
         archiveTarget,
         buildingForm.processing,
         roomForm.processing,
+        maintenanceForm.processing,
         archiving,
     ]);
 
@@ -291,6 +303,48 @@ export default function Master({ buildings = [] }) {
             });
     };
 
+    const openMaintenanceModal = (kind, item) => {
+        maintenanceForm.clearErrors();
+        maintenanceForm.setData({
+            is_maintenance: true,
+            maintenance_reason: item.maintenance_reason || '',
+        });
+        setMaintenanceModal({ kind, item });
+    };
+
+    const closeMaintenanceModal = () => {
+        setMaintenanceModal(null);
+        maintenanceForm.clearErrors();
+    };
+
+    const submitMaintenance = (event) => {
+        event.preventDefault();
+        if (!maintenanceModal) return;
+
+        const routeName =
+            maintenanceModal.kind === 'building'
+                ? 'admin.buildings.maintenance'
+                : 'admin.rooms.maintenance';
+
+        maintenanceForm.post(route(routeName, maintenanceModal.item.slug), {
+            preserveScroll: true,
+            onSuccess: () => closeMaintenanceModal(),
+        });
+    };
+
+    const reactivateItem = (kind, item) => {
+        const routeName =
+            kind === 'building'
+                ? 'admin.buildings.maintenance'
+                : 'admin.rooms.maintenance';
+
+        router.post(
+            route(routeName, item.slug),
+            { is_maintenance: false, maintenance_reason: '' },
+            { preserveScroll: true },
+        );
+    };
+
     const confirmArchive = () => {
         if (!archiveTarget || archiving) {
             return;
@@ -403,21 +457,32 @@ export default function Master({ buildings = [] }) {
                                             </div>
                                             <div className="admin-room-meta">
                                                 <span>{room.room_type}</span>
-                                                <span>•</span>
-                                                <span>
-                                                    {room.capacity} orang
-                                                </span>
-                                                {room.location_label && (
-                                                    <>
-                                                        <span>•</span>
-                                                        <span>
+                                                    {room.location_label && (
+                                                        <>
+                                                            <span>•</span>
+                                                            <span>
+                                                                {
+                                                                    room.location_label
+                                                                }
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </div>
+                                                {room.is_maintenance &&
+                                                    room.maintenance_reason && (
+                                                        <p className="admin-maintenance-note">
+                                                            Perbaikan:{' '}
                                                             {
-                                                                room.location_label
+                                                                room.maintenance_reason
                                                             }
-                                                        </span>
-                                                    </>
-                                                )}
+                                                        </p>
+                                                    )}
                                             </div>
+
+                                        <div className="admin-room-cap-col">
+                                            <span className="admin-room-cap-value">
+                                                {room.capacity} orang
+                                            </span>
                                         </div>
 
                                         <div className="admin-room-status-col">
@@ -425,12 +490,16 @@ export default function Master({ buildings = [] }) {
                                                 className={`admin-master-status ${
                                                     room.archived_at
                                                         ? 'is-archived'
-                                                        : 'is-active'
+                                                        : room.is_maintenance
+                                                          ? 'is-maintenance'
+                                                          : 'is-active'
                                                 }`}
                                             >
                                                 {room.archived_at
                                                     ? 'Diarsipkan'
-                                                    : 'Aktif'}
+                                                    : room.is_maintenance
+                                                      ? 'Perbaikan'
+                                                      : 'Aktif'}
                                             </span>
                                         </div>
 
@@ -444,6 +513,34 @@ export default function Master({ buildings = [] }) {
                                             >
                                                 Edit
                                             </button>
+                                            {!room.archived_at &&
+                                                (room.is_maintenance ? (
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-soft admin-btn-xs"
+                                                        onClick={() =>
+                                                            reactivateItem(
+                                                                'room',
+                                                                room,
+                                                            )
+                                                        }
+                                                    >
+                                                        Aktifkan
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        className="btn admin-btn-warn admin-btn-xs"
+                                                        onClick={() =>
+                                                            openMaintenanceModal(
+                                                                'room',
+                                                                room,
+                                                            )
+                                                        }
+                                                    >
+                                                        Perbaikan
+                                                    </button>
+                                                ))}
                                             {!room.archived_at && (
                                                 <button
                                                     type="button"
@@ -535,14 +632,25 @@ export default function Master({ buildings = [] }) {
                                                 className={`admin-master-status ${
                                                     building.archived_at
                                                         ? 'is-archived'
-                                                        : 'is-active'
+                                                        : building.is_maintenance
+                                                          ? 'is-maintenance'
+                                                          : 'is-active'
                                                 }`}
                                             >
                                                 {building.archived_at
                                                     ? 'Diarsipkan'
-                                                    : 'Aktif'}
+                                                    : building.is_maintenance
+                                                      ? 'Perbaikan'
+                                                      : 'Aktif'}
                                             </span>
                                         </div>
+
+                                        {building.is_maintenance &&
+                                            building.maintenance_reason && (
+                                                <p className="admin-maintenance-note">
+                                                    {building.maintenance_reason}
+                                                </p>
+                                            )}
 
                                         <div className="admin-building-item-actions">
                                             <button
@@ -555,6 +663,36 @@ export default function Master({ buildings = [] }) {
                                             >
                                                 Edit
                                             </button>
+                                            {!building.archived_at &&
+                                                (building.is_maintenance ? (
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-soft admin-btn-xs"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            reactivateItem(
+                                                                'building',
+                                                                building,
+                                                            );
+                                                        }}
+                                                    >
+                                                        Aktifkan
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        className="btn admin-btn-warn admin-btn-xs"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            openMaintenanceModal(
+                                                                'building',
+                                                                building,
+                                                            );
+                                                        }}
+                                                    >
+                                                        Perbaikan
+                                                    </button>
+                                                ))}
                                             {!building.archived_at && (
                                                 <button
                                                     type="button"
@@ -980,6 +1118,110 @@ export default function Master({ buildings = [] }) {
                                         : roomModal.mode === 'edit'
                                           ? 'Simpan perubahan'
                                           : 'Tambah ruangan'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Popup Modal: Status Perbaikan / Maintenance */}
+            {maintenanceModal && (
+                <div
+                    className="rk-popup-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="rk-maint-title"
+                    onClick={() => {
+                        if (!maintenanceForm.processing) {
+                            closeMaintenanceModal();
+                        }
+                    }}
+                >
+                    <div
+                        className="rk-popup-card rk-popup-card--compact"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="rk-popup-head">
+                            <div>
+                                <span className="rk-popup-eyebrow">
+                                    STATUS PERBAIKAN
+                                </span>
+                                <h2 id="rk-maint-title">
+                                    Nonaktifkan sementara{' '}
+                                    {maintenanceModal.item.name}?
+                                </h2>
+                                <p>
+                                    {maintenanceModal.kind === 'building'
+                                        ? 'Gedung'
+                                        : 'Ruangan'}{' '}
+                                    tetap terlihat oleh pengguna dengan tanda
+                                    peringatan merah dan tidak dapat dipinjam
+                                    sampai diaktifkan kembali.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                className="rk-popup-close"
+                                aria-label="Tutup"
+                                onClick={closeMaintenanceModal}
+                                disabled={maintenanceForm.processing}
+                            >
+                                <CloseIcon />
+                            </button>
+                        </div>
+
+                        <form
+                            onSubmit={submitMaintenance}
+                            className="rk-popup-form"
+                        >
+                            <div className="rk-popup-field">
+                                <label htmlFor="maintenance-reason">
+                                    Keterangan / alasan perbaikan
+                                </label>
+                                <textarea
+                                    id="maintenance-reason"
+                                    rows={3}
+                                    className="rk-popup-input"
+                                    value={
+                                        maintenanceForm.data.maintenance_reason
+                                    }
+                                    onChange={(e) =>
+                                        maintenanceForm.setData(
+                                            'maintenance_reason',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="Contoh: Sedang dalam perbaikan AC dan proyektor hingga 5 Desember."
+                                    autoFocus
+                                />
+                                {maintenanceForm.errors.maintenance_reason && (
+                                    <p className="rk-popup-error">
+                                        {
+                                            maintenanceForm.errors
+                                                .maintenance_reason
+                                        }
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="rk-popup-actions">
+                                <button
+                                    type="button"
+                                    className="rk-profile-btn rk-profile-btn--secondary"
+                                    onClick={closeMaintenanceModal}
+                                    disabled={maintenanceForm.processing}
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="rk-detail-btn-danger"
+                                    disabled={maintenanceForm.processing}
+                                >
+                                    {maintenanceForm.processing
+                                        ? 'Menyimpan...'
+                                        : 'Aktifkan status perbaikan'}
                                 </button>
                             </div>
                         </form>

@@ -152,6 +152,55 @@ class RuangKampusTest extends TestCase
         ]);
     }
 
+    public function test_admin_maintenance_locks_booking_while_archive_hides_from_borrower(): void
+    {
+        Storage::fake('private');
+        [$room, $borrower] = $this->fixtures();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $tomorrow = now('Asia/Jakarta')->addDay()->toDateString();
+
+        // Enable maintenance on room
+        $this->actingAs($admin)
+            ->post(route('admin.rooms.maintenance', $room), [
+                'is_maintenance' => true,
+                'maintenance_reason' => 'Perbaikan AC dan proyektor',
+            ])
+            ->assertRedirect();
+
+        $room->refresh();
+        $this->assertTrue($room->is_maintenance);
+
+        // Room is still visible in borrower catalog, but booking is blocked
+        $this->actingAs($borrower)->get(route('rooms.show', $room))->assertOk();
+        $this->actingAs($borrower)
+            ->post(route('bookings.store'), $this->payload($room, $tomorrow, '08:00', '09:00'))
+            ->assertSessionHasErrors('room_id');
+
+        // Re-activate room -> booking succeeds
+        $this->actingAs($admin)
+            ->post(route('admin.rooms.maintenance', $room), ['is_maintenance' => false])
+            ->assertRedirect();
+
+        $this->actingAs($borrower)
+            ->post(route('bookings.store'), $this->payload($room, $tomorrow, '08:00', '09:00'))
+            ->assertRedirect();
+
+        // Archiving another room without active bookings hides it from borrower (404)
+        $idleRoom = Room::create([
+            'building_id' => $room->building_id,
+            'name' => 'Ruang Arsip Demo',
+            'slug' => 'cacuk-ruang-arsip-demo',
+            'room_type' => 'Ruang Diskusi',
+            'capacity' => 10,
+            'description' => 'Demo',
+            'facilities' => [],
+            'furniture_layout' => 'diskusi',
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.rooms.archive', $idleRoom))->assertRedirect();
+        $this->actingAs($borrower)->get(route('rooms.show', $idleRoom))->assertNotFound();
+    }
+
     private function fixtures(): array
     {
         $building = Building::create(['name' => 'Cacuk', 'slug' => 'cacuk', 'description' => 'Demo']);

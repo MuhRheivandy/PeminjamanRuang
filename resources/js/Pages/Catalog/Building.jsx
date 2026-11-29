@@ -66,12 +66,25 @@ export default function Building({ building, rooms }) {
                                 draggable
                                 onChange={(index) => setActiveIndex(index)}
                             >
-                                {rooms.map((room, index) => (
+                                {rooms.map((room, index) => {
+                                    const isMaint = Boolean(
+                                        room.is_maintenance ||
+                                            building.is_maintenance,
+                                    );
+                                    return (
                                     <Card key={room.id}>
                                         <div className="rk-swap-room">
                                             <div className="rk-swap-room-head">
-                                                <span className="rk-swap-room-badge">
-                                                    {room.room_type}
+                                                <span
+                                                    className={
+                                                        isMaint
+                                                            ? 'rk-maint-pill'
+                                                            : 'rk-swap-room-badge'
+                                                    }
+                                                >
+                                                    {isMaint
+                                                        ? 'Dalam perbaikan'
+                                                        : room.room_type}
                                                 </span>
                                                 <span className="rk-swap-room-count">
                                                     {String(index + 1).padStart(
@@ -102,19 +115,29 @@ export default function Building({ building, rooms }) {
                                                             : ''}
                                                     </p>
                                                 </div>
-                                                <Link
-                                                    className="rk-swap-room-action"
-                                                    href={route(
-                                                        'rooms.show',
-                                                        room.slug,
-                                                    )}
-                                                >
-                                                    Cek ketersediaan
-                                                </Link>
+                                                {isMaint ? (
+                                                    <span
+                                                        className="rk-swap-room-action rk-swap-room-action--disabled"
+                                                        aria-disabled="true"
+                                                    >
+                                                        Tidak tersedia
+                                                    </span>
+                                                ) : (
+                                                    <Link
+                                                        className="rk-swap-room-action"
+                                                        href={route(
+                                                            'rooms.show',
+                                                            room.slug,
+                                                        )}
+                                                    >
+                                                        Cek ketersediaan
+                                                    </Link>
+                                                )}
                                             </div>
                                         </div>
                                     </Card>
-                                ))}
+                                    );
+                                })}
                             </CardSwap>
                         </div>
                     </div>
@@ -177,6 +200,22 @@ export default function Building({ building, rooms }) {
                                 <h2 className="rk-room-detail-name">
                                     {activeRoom.name}
                                 </h2>
+
+                                {(activeRoom.is_maintenance ||
+                                    building.is_maintenance) && (
+                                    <div className="rk-maint-box">
+                                        <strong>
+                                            Tidak dapat dipinjam sementara
+                                        </strong>
+                                        <span>
+                                            {building.is_maintenance
+                                                ? building.maintenance_reason ||
+                                                  'Gedung sedang dalam perbaikan.'
+                                                : activeRoom.maintenance_reason ||
+                                                  'Ruangan sedang dalam perbaikan.'}
+                                        </span>
+                                    </div>
+                                )}
 
                                 <div className="rk-room-detail-specs">
                                     <div className="rk-room-spec">

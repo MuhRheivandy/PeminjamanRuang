@@ -3,7 +3,15 @@ import { Link, router } from '@inertiajs/react';
 import ReflectiveCard from './ReflectiveCard';
 import './BuildingCarousel.css';
 
-export type Building = { id: string | number; name: string; roomCount: number; href: string; description?: string };
+export type Building = {
+  id: string | number;
+  name: string;
+  roomCount: number;
+  href: string;
+  description?: string;
+  isMaintenance?: boolean;
+  maintenanceReason?: string;
+};
 export default function BuildingCarousel({ buildings }: { buildings: Building[] }) {
   const [selectedId, setSelectedId] = useState<Building['id'] | null>(null);
   const [reduced, setReduced] = useState(true);
@@ -56,14 +64,32 @@ export default function BuildingCarousel({ buildings }: { buildings: Building[] 
               tint="#ffffff" metalness={1} roughness={0.3} blurStrength={6} shine={1}
               glare={0.5} grayscale={1} warp={0.6} warpScale={1} bevel={3}
               tiltStrength={12} radius={24} enableTilt={current && !reduced} intro={false}>
-              <div className="rk-building-header"><span>RuangKampus</span><span>{building.roomCount} ruangan</span></div>
+              <div className="rk-building-header">
+                <span>RuangKampus</span>
+                {building.isMaintenance ? (
+                  <span className="rk-maint-pill">Dalam perbaikan</span>
+                ) : (
+                  <span>{building.roomCount} ruangan</span>
+                )}
+              </div>
               <div className="rk-building-identity"><span className="rk-building-eyebrow">GEDUNG</span>
-                <h2>{building.name}</h2><p>{building.description ?? 'Temukan ruangan untuk kegiatanmu.'}</p>
+                <h2>{building.name}</h2>
+                <p>{building.description ?? 'Temukan ruangan untuk kegiatanmu.'}</p>
+                {building.isMaintenance && (
+                  <div className="rk-maint-box">
+                    {building.maintenanceReason || 'Gedung ini sedang dalam perbaikan dan tidak dapat dipinjam sementara.'}
+                  </div>
+                )}
               </div>
               <div className="rk-building-footer">
                 <span>{String(i + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-                {current ? <Link href={building.href} prefetch className="rk-building-link" onClick={e => openBuilding(e, building.href)}>Lihat ruangan</Link>
-                  : <span aria-hidden="true">Klik untuk memilih</span>}
+                {current ? (
+                  building.isMaintenance ? (
+                    <span className="rk-building-link rk-building-link--disabled" aria-disabled="true">Tidak tersedia</span>
+                  ) : (
+                    <Link href={building.href} prefetch className="rk-building-link" onClick={e => openBuilding(e, building.href)}>Lihat ruangan</Link>
+                  )
+                ) : <span aria-hidden="true">Klik untuk memilih</span>}
               </div>
             </ReflectiveCard>
             {!current && <button className="rk-building-select" type="button" aria-label={`Pilih ${building.name}`}

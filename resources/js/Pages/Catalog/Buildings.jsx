@@ -12,6 +12,8 @@ export default function Buildings({ buildings = [] }) {
                 roomCount: building.rooms_count,
                 description: building.description,
                 href: route('buildings.show', building.slug),
+                isMaintenance: Boolean(building.is_maintenance),
+                maintenanceReason: building.maintenance_reason || '',
             })),
         [buildings],
     );

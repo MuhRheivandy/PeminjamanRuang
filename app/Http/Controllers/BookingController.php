@@ -191,6 +191,14 @@ class BookingController extends Controller
         if ($room->archived_at || $room->building->archived_at) {
             throw ValidationException::withMessages(['room_id' => 'Ruangan tidak aktif.']);
         }
+        if ($room->building->is_maintenance) {
+            $reason = $room->building->maintenance_reason ?: 'Gedung sedang dalam perbaikan.';
+            throw ValidationException::withMessages(['room_id' => "Gedung tidak tersedia sementara: {$reason}"]);
+        }
+        if ($room->is_maintenance) {
+            $reason = $room->maintenance_reason ?: 'Ruangan sedang dalam perbaikan.';
+            throw ValidationException::withMessages(['room_id' => "Ruangan tidak tersedia sementara: {$reason}"]);
+        }
         if ($participants > $room->capacity) {
             throw ValidationException::withMessages(['participant_count' => "Kapasitas maksimal {$room->capacity} orang."]);
         }

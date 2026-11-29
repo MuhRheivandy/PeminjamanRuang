@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 const START_HOUR = 5;
 const END_HOUR = 22;
-const HOUR_HEIGHT = 78;
+const HOUR_HEIGHT = 64;
 const TOTAL_HOURS = END_HOUR - START_HOUR;
 const HOURS = Array.from({ length: TOTAL_HOURS }, (_, i) => START_HOUR + i);
 const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -180,7 +180,7 @@ const layoutTimelineBookings = (items) => {
             const top = ((item.startMin - minStart) / 60) * HOUR_HEIGHT;
             const height = Math.max(
                 ((item.endMin - item.startMin) / 60) * HOUR_HEIGHT,
-                68,
+                56,
             );
             laidOut.push({
                 ...item,
@@ -447,8 +447,8 @@ export default function Schedule({
                                                 }
                                                 className={`rk-booking-block admin-booking-block rk-booking-block--${item.status}`}
                                                 style={{
-                                                    top: `${item.top + 5}px`,
-                                                    height: `${Math.max(item.height - 10, 62)}px`,
+                                                    top: `${item.top + 4}px`,
+                                                    height: `${Math.max(item.height - 8, 52)}px`,
                                                     left: `calc(${leftPct}% + 10px)`,
                                                     width: `calc(${widthPct}% - 20px)`,
                                                     right: 'auto',

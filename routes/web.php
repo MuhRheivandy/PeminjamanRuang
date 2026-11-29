@@ -38,10 +38,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/gedung', [AdminMasterController::class, 'storeBuilding'])->name('buildings.store');
         Route::patch('/gedung/{building}', [AdminMasterController::class, 'updateBuilding'])->name('buildings.update');
         Route::post('/gedung/{building}/archive', [AdminMasterController::class, 'archiveBuilding'])->name('buildings.archive');
+        Route::post('/gedung/{building}/maintenance', [AdminMasterController::class, 'toggleBuildingMaintenance'])->name('buildings.maintenance');
         Route::get('/ruangan', [AdminMasterController::class, 'rooms'])->name('rooms.index');
         Route::post('/ruangan', [AdminMasterController::class, 'storeRoom'])->name('rooms.store');
         Route::patch('/ruangan/{room}', [AdminMasterController::class, 'updateRoom'])->name('rooms.update');
         Route::post('/ruangan/{room}/archive', [AdminMasterController::class, 'archiveRoom'])->name('rooms.archive');
+        Route::post('/ruangan/{room}/maintenance', [AdminMasterController::class, 'toggleRoomMaintenance'])->name('rooms.maintenance');
     });
     Route::get('/pengajuan/create', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/pengajuan', [BookingController::class, 'store'])->name('bookings.store');
