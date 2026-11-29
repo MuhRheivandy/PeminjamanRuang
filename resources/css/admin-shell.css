@@ -1255,7 +1255,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding-top: 8px;
+    padding-top: 14px;
     padding-bottom: 12px;
     padding-right: 8px;
 }
@@ -1307,8 +1307,9 @@
 
 .admin-booking-block {
     text-decoration: none;
+    text-align: left;
     cursor: pointer;
-    padding: 12px 16px;
+    padding: 8px 16px;
     justify-content: center;
     transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }

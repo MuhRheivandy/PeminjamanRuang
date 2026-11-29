@@ -662,7 +662,7 @@
 .rk-timeline-body {
     position: relative;
     margin-top: 4px;
-    padding-top: 4px;
+    padding-top: 14px;
     display: grid;
     grid-template-columns: 74px minmax(0, 1fr);
 }
@@ -779,25 +779,35 @@
     transform: translateY(-2px);
 }
 
-/* Clean internal left neon accent rail (never protrudes or collides on back-to-back bookings) */
+/* Hanging luminous stem & pin node (compact 10px stem so back-to-back cards stay clean) */
 .rk-booking-stem {
     position: absolute;
-    top: 9px;
-    bottom: 9px;
-    left: 8px;
-    width: 3.5px;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 0 12px 1px rgba(255, 255, 255, 0.7);
+    top: -10px;
+    left: 26px;
+    width: 1.5px;
+    height: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.9));
     pointer-events: none;
 }
 
 .rk-booking-pin {
-    display: none;
+    position: absolute;
+    top: -4px;
+    left: 22.5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.85);
+    pointer-events: none;
 }
 
 .rk-booking-block {
-    padding-left: 20px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    padding: 8px 16px;
 }
 
 .rk-booking-block--approved {
@@ -809,9 +819,13 @@
         0 0 22px -10px rgba(52, 211, 153, 0.42);
 }
 
+.rk-booking-block--approved .rk-booking-pin {
+    background: #6ee7b7;
+    box-shadow: 0 0 12px 2px rgba(52, 211, 153, 0.92);
+}
+
 .rk-booking-block--approved .rk-booking-stem {
-    background: #34d399;
-    box-shadow: 0 0 12px 1px rgba(52, 211, 153, 0.92);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.18), rgba(110, 231, 183, 0.95));
 }
 
 .rk-booking-block--pending {
@@ -823,9 +837,13 @@
         0 0 22px -10px rgba(251, 191, 36, 0.4);
 }
 
+.rk-booking-block--pending .rk-booking-pin {
+    background: #fcd34d;
+    box-shadow: 0 0 12px 2px rgba(251, 191, 36, 0.92);
+}
+
 .rk-booking-block--pending .rk-booking-stem {
-    background: #fbbf24;
-    box-shadow: 0 0 12px 1px rgba(251, 191, 36, 0.92);
+    background: linear-gradient(180deg, rgba(251, 191, 36, 0.18), rgba(253, 224, 71, 0.95));
 }
 
 .rk-booking-top {
