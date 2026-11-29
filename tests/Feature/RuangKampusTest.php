@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -98,6 +99,57 @@ class RuangKampusTest extends TestCase
         $this->assertNotSame($firstRelative, $secondRelative);
         Storage::disk('public')->assertMissing($firstRelative);
         Storage::disk('public')->assertExists($secondRelative);
+    }
+
+    public function test_same_day_booking_is_rejected_by_h_minus_1_rule(): void
+    {
+        Storage::fake('private');
+        [$room, $user] = $this->fixtures();
+        $today = now('Asia/Jakarta')->toDateString();
+        $tomorrow = now('Asia/Jakarta')->addDay()->toDateString();
+
+        $this->actingAs($user)
+            ->post(route('bookings.store'), $this->payload($room, $today, '20:00', '21:00'))
+            ->assertSessionHasErrors('date');
+
+        $this->actingAs($user)
+            ->post(route('bookings.store'), $this->payload($room, $tomorrow, '08:00', '09:00'))
+            ->assertRedirect();
+    }
+
+    public function test_google_login_requires_existing_account_and_google_register_creates_one(): void
+    {
+        config([
+            'services.google.client_id' => 'test-client-id',
+            'services.google.client_secret' => 'test-client-secret',
+        ]);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'fake-token']),
+            'https://www.googleapis.com/oauth2/v3/userinfo' => Http::response([
+                'sub' => 'google-sub-123',
+                'email' => 'mahasiswa@gmail.com',
+                'name' => 'Mahasiswa Google',
+            ]),
+        ]);
+
+        // Unregistered Google login must be rejected
+        $this->withSession(['google_oauth_state' => 'state-1', 'google_oauth_mode' => 'login'])
+            ->get(route('auth.google.callback', ['code' => 'abc', 'state' => 'state-1']))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Register with Google creates borrower account & logs in
+        $this->withSession(['google_oauth_state' => 'state-2', 'google_oauth_mode' => 'register'])
+            ->get(route('auth.google.callback', ['code' => 'abc', 'state' => 'state-2']))
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'email' => 'mahasiswa@gmail.com',
+            'google_id' => 'google-sub-123',
+            'role' => 'borrower',
+        ]);
     }
 
     private function fixtures(): array

@@ -17,6 +17,44 @@ const STATUS_OPTIONS = [
 
 const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
+function AnimatedNumber({ value, duration = 680 }) {
+    const target = Number(value) || 0;
+    const [display, setDisplay] = useState(0);
+
+    useEffect(() => {
+        let frameId;
+        const start = performance.now();
+
+        const tick = (now) => {
+            const elapsed = now - start;
+            const progress = Math.min(1, elapsed / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setDisplay(Math.round(target * eased));
+
+            if (progress < 1) {
+                frameId = requestAnimationFrame(tick);
+            }
+        };
+
+        frameId = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frameId);
+    }, [target, duration]);
+
+    return <>{display}</>;
+}
+
+const handleCardGlowMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty(
+        '--mx',
+        `${event.clientX - rect.left}px`,
+    );
+    event.currentTarget.style.setProperty(
+        '--my',
+        `${event.clientY - rect.top}px`,
+    );
+};
+
 function ChevronLeftIcon() {
     return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -61,14 +99,6 @@ const formatMonthTitle = (year, monthIndex) =>
         month: 'long',
         year: 'numeric',
     }).format(new Date(year, monthIndex, 1));
-
-const formatLongDate = (iso) =>
-    new Intl.DateTimeFormat('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    }).format(parseIsoDate(iso));
 
 const buildCalendarCells = (year, monthIndex) => {
     const first = new Date(year, monthIndex, 1);
@@ -119,7 +149,12 @@ const formatPaginationLabel = (label) => {
     return label;
 };
 
-export default function Dashboard({ counts, bookings, filters = {} }) {
+export default function Dashboard({
+    counts,
+    analytics = {},
+    bookings,
+    filters = {},
+}) {
     const todayIso = useMemo(() => jakartaTodayIso(), []);
     const currentStatus = filters.status || '';
     const currentDate = filters.date || '';
@@ -136,8 +171,7 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
     const [selectedBookingId, setSelectedBookingId] = useState(null);
 
     const selectedBooking = useMemo(
-        () =>
-            bookings.data.find((b) => b.id === selectedBookingId) || null,
+        () => bookings.data.find((b) => b.id === selectedBookingId) || null,
         [bookings.data, selectedBookingId],
     );
 
@@ -193,6 +227,21 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
         },
     ];
 
+    const dailyTrend = analytics.daily_trend || [];
+    const maxTrend = Math.max(1, ...dailyTrend.map((d) => d.count));
+    const breakdown = analytics.status_breakdown || {
+        approved: 0,
+        pending: 0,
+        other: 0,
+        total: 0,
+    };
+    const totalSafe = Math.max(1, breakdown.total);
+    const approvedPct = Math.round((breakdown.approved / totalSafe) * 100);
+    const pendingPct = Math.round((breakdown.pending / totalSafe) * 100);
+    const otherPct = Math.max(0, 100 - approvedPct - pendingPct);
+    const topRooms = analytics.top_rooms || [];
+    const maxRoomCount = Math.max(1, ...topRooms.map((r) => r.count));
+
     return (
         <AuthenticatedLayout>
             <Head title="Dashboard admin" />
@@ -209,7 +258,11 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
 
                     <div className="admin-kpi-grid">
                         {kpis.map((item) => (
-                            <div className="admin-kpi-card" key={item.label}>
+                            <div
+                                className="admin-kpi-card admin-glow-card"
+                                key={item.label}
+                                onMouseMove={handleCardGlowMove}
+                            >
                                 <div className="admin-kpi-top">
                                     <span className="admin-kpi-label">
                                         {item.label}
@@ -219,7 +272,7 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
                                     />
                                 </div>
                                 <strong className="admin-kpi-value">
-                                    {item.value}
+                                    <AnimatedNumber value={item.value} />
                                 </strong>
                                 <span className="admin-kpi-hint">
                                     {item.hint}
@@ -228,7 +281,10 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
                         ))}
                     </div>
 
-                    <section className="glass mt-6 p-6">
+                    <section
+                        className="glass admin-glow-card mt-6 p-6"
+                        onMouseMove={handleCardGlowMove}
+                    >
                         <div className="admin-section-head flex-wrap">
                             <h2>Daftar pengajuan</h2>
 
@@ -308,9 +364,12 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
                     </section>
                 </div>
 
-                {/* Right Docked Sidebar Bar: Calendar & Quick Shortcuts */}
+                {/* Right Docked Sidebar Bar: Calendar + Analytics Widgets */}
                 <aside className="admin-master-rightbar admin-dash-rightbar">
-                    <section className="admin-right-card rk-calendar-card">
+                    <section
+                        className="admin-right-card admin-glow-card rk-calendar-card"
+                        onMouseMove={handleCardGlowMove}
+                    >
                         <div className="rk-cal-head">
                             <h2>
                                 {formatMonthTitle(
@@ -393,28 +452,177 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
                         )}
                     </section>
 
-                    <section className="admin-right-card">
-                        <span className="admin-panel-eyebrow">
-                            Filter aktif
-                        </span>
-                        <p className="admin-dash-date-label">
-                            {currentDate
-                                ? formatLongDate(currentDate)
-                                : 'Semua tanggal'}
-                        </p>
-                        <p className="muted mt-1 text-xs">
-                            Klik tanggal di kalender untuk menyaring daftar
-                            pengajuan pada hari tertentu.
-                        </p>
+                    {/* Widget 1: 7-Day Trend Bar Chart */}
+                    <section
+                        className="admin-right-card admin-glow-card"
+                        onMouseMove={handleCardGlowMove}
+                    >
+                        <div className="admin-widget-head">
+                            <span className="admin-panel-eyebrow">
+                                Tren 7 hari terakhir
+                            </span>
+                            <span className="admin-widget-total">
+                                <AnimatedNumber
+                                    value={dailyTrend.reduce(
+                                        (sum, d) => sum + d.count,
+                                        0,
+                                    )}
+                                />{' '}
+                                masuk
+                            </span>
+                        </div>
 
-                        <Link
-                            href={route('admin.schedule', {
-                                date: currentDate || todayIso,
+                        <div className="admin-trend-bars">
+                            {dailyTrend.map((day, idx) => {
+                                const heightPct = day.count
+                                    ? Math.max(
+                                          18,
+                                          Math.round(
+                                              (day.count / maxTrend) * 100,
+                                          ),
+                                      )
+                                    : 8;
+
+                                return (
+                                    <div
+                                        key={day.date}
+                                        className="admin-trend-col"
+                                        title={`${day.label} (${day.date}): ${day.count} pengajuan`}
+                                    >
+                                        <span className="admin-trend-val">
+                                            {day.count > 0 ? day.count : ''}
+                                        </span>
+                                        <div className="admin-trend-track">
+                                            <span
+                                                className={`admin-trend-fill${day.count > 0 ? ' has-value' : ''}`}
+                                                style={{
+                                                    height: `${heightPct}%`,
+                                                    animationDelay: `${idx * 55}ms`,
+                                                }}
+                                            />
+                                        </div>
+                                        <span className="admin-trend-day">
+                                            {day.label}
+                                        </span>
+                                    </div>
+                                );
                             })}
-                            className="btn btn-soft mt-4 w-full"
-                        >
-                            Lihat jadwal harian →
-                        </Link>
+                        </div>
+                    </section>
+
+                    {/* Widget 2: Status Proportion Bar */}
+                    <section
+                        className="admin-right-card admin-glow-card"
+                        onMouseMove={handleCardGlowMove}
+                    >
+                        <div className="admin-widget-head">
+                            <span className="admin-panel-eyebrow">
+                                Proporsi status
+                            </span>
+                            <span className="admin-widget-total">
+                                <AnimatedNumber value={breakdown.total} /> total
+                            </span>
+                        </div>
+
+                        <div className="admin-status-strip">
+                            {breakdown.total > 0 ? (
+                                <>
+                                    {approvedPct > 0 && (
+                                        <span
+                                            className="admin-strip-seg admin-strip-seg--approved"
+                                            style={{ width: `${approvedPct}%` }}
+                                        />
+                                    )}
+                                    {pendingPct > 0 && (
+                                        <span
+                                            className="admin-strip-seg admin-strip-seg--pending"
+                                            style={{ width: `${pendingPct}%` }}
+                                        />
+                                    )}
+                                    {otherPct > 0 && (
+                                        <span
+                                            className="admin-strip-seg admin-strip-seg--other"
+                                            style={{ width: `${otherPct}%` }}
+                                        />
+                                    )}
+                                </>
+                            ) : (
+                                <span
+                                    className="admin-strip-seg admin-strip-seg--other"
+                                    style={{ width: '100%' }}
+                                />
+                            )}
+                        </div>
+
+                        <div className="admin-status-legend">
+                            <div>
+                                <span className="rk-dot rk-dot--approved" />
+                                <span>Disetujui</span>
+                                <strong>{breakdown.approved}</strong>
+                            </div>
+                            <div>
+                                <span className="rk-dot rk-dot--pending" />
+                                <span>Menunggu</span>
+                                <strong>{breakdown.pending}</strong>
+                            </div>
+                            <div>
+                                <span className="admin-dot-muted" />
+                                <span>Lainnya</span>
+                                <strong>{breakdown.other}</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Widget 3: Top 3 Rooms */}
+                    <section
+                        className="admin-right-card admin-glow-card"
+                        onMouseMove={handleCardGlowMove}
+                    >
+                        <div className="admin-widget-head">
+                            <span className="admin-panel-eyebrow">
+                                Ruangan terpopuler
+                            </span>
+                            <Link
+                                href={route('admin.schedule', {
+                                    date: currentDate || todayIso,
+                                })}
+                                className="admin-link-subtle text-xs"
+                            >
+                                Jadwal →
+                            </Link>
+                        </div>
+
+                        {topRooms.length ? (
+                            <div className="admin-top-rooms">
+                                {topRooms.map((item) => (
+                                    <div
+                                        key={`${item.building}-${item.name}`}
+                                        className="admin-top-room-row"
+                                    >
+                                        <div className="admin-top-room-meta">
+                                            <span className="truncate font-medium text-white">
+                                                {item.name}
+                                            </span>
+                                            <span className="admin-top-room-count">
+                                                {item.count}x
+                                            </span>
+                                        </div>
+                                        <div className="admin-top-room-track">
+                                            <span
+                                                className="admin-top-room-fill"
+                                                style={{
+                                                    width: `${Math.round((item.count / maxRoomCount) * 100)}%`,
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="muted mt-2 text-xs">
+                                Belum ada riwayat peminjaman ruangan.
+                            </p>
+                        )}
                     </section>
                 </aside>
             </div>

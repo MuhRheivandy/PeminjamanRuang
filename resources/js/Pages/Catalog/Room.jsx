@@ -136,6 +136,8 @@ const buildCalendarCells = (year, monthIndex) => {
 export default function Room({ room, date, schedule }) {
     const user = usePage().props.auth.user;
     const todayIso = useMemo(() => jakartaTodayIso(), []);
+    const minBookableDate = useMemo(() => addDaysIso(todayIso, 1), [todayIso]);
+    const isBookableDate = date >= minBookableDate;
     const selectedDateObj = useMemo(() => parseIsoDate(date), [date]);
 
     const [viewMonth, setViewMonth] = useState({
@@ -548,7 +550,22 @@ export default function Room({ room, date, schedule }) {
                             </span>
                         </div>
 
-                        {!schedule.length ? (
+                        {!isBookableDate ? (
+                            <div className="rk-timeline-empty-banner rk-timeline-locked-banner">
+                                <span>
+                                    Pengajuan peminjaman minimal H-1 sebelum
+                                    tanggal kegiatan. Tanggal ini hanya untuk
+                                    melihat jadwal.
+                                </span>
+                                <button
+                                    type="button"
+                                    className="rk-timeline-jump-btn"
+                                    onClick={() => selectDate(minBookableDate)}
+                                >
+                                    Pilih besok →
+                                </button>
+                            </div>
+                        ) : !schedule.length ? (
                             <div className="rk-timeline-empty-banner">
                                 <span>
                                     Belum ada jadwal aktif pada tanggal ini.
@@ -578,13 +595,19 @@ export default function Room({ room, date, schedule }) {
                                     <button
                                         key={hour}
                                         type="button"
-                                        className="rk-timeline-slot-row"
-                                        onClick={() => openSlot(hour)}
+                                        disabled={!isBookableDate}
+                                        className={`rk-timeline-slot-row${!isBookableDate ? ' is-locked' : ''}`}
+                                        onClick={() =>
+                                            isBookableDate && openSlot(hour)
+                                        }
                                     >
-                                        <span className="rk-timeline-slot-cta">
-                                            + Ajukan{' '}
-                                            {String(hour).padStart(2, '0')}:00
-                                        </span>
+                                        {isBookableDate && (
+                                            <span className="rk-timeline-slot-cta">
+                                                + Ajukan{' '}
+                                                {String(hour).padStart(2, '0')}
+                                                :00
+                                            </span>
+                                        )}
                                     </button>
                                 ))}
 

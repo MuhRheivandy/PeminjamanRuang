@@ -34,11 +34,54 @@ class AdminBookingController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $nowJakarta = CarbonImmutable::now('Asia/Jakarta');
+        $dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        $dailyTrend = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $day = $nowJakarta->subDays($i);
+            $dayStartUtc = $day->startOfDay()->utc();
+            $dayEndUtc = $day->endOfDay()->utc();
+            $dailyTrend[] = [
+                'label' => $dayNames[$day->dayOfWeek],
+                'date' => $day->toDateString(),
+                'count' => Booking::whereBetween('created_at', [$dayStartUtc, $dayEndUtc])->count(),
+            ];
+        }
+
+        $totalAll = Booking::count();
+        $approvedAll = Booking::where('status', 'approved')->count();
+        $pendingAll = Booking::where('status', 'pending')->count();
+        $otherAll = max(0, $totalAll - $approvedAll - $pendingAll);
+
+        $topRooms = Booking::selectRaw('room_id, COUNT(*) as total')
+            ->groupBy('room_id')
+            ->orderByDesc('total')
+            ->take(3)
+            ->with('room.building')
+            ->get()
+            ->filter(fn ($row) => $row->room !== null)
+            ->map(fn ($row) => [
+                'name' => $row->room->name,
+                'building' => $row->room->building?->name ?? '',
+                'count' => (int) $row->total,
+            ])
+            ->values();
+
         return Inertia::render('Admin/Dashboard', [
             'counts' => [
-                'pending' => Booking::where('status', 'pending')->count(),
+                'pending' => $pendingAll,
                 'upcoming' => Booking::where('status', 'approved')->where('starts_at', '>', now())->count(),
                 'today' => Booking::whereIn('status', ['pending', 'approved'])->whereDate('starts_at', today())->count(),
+            ],
+            'analytics' => [
+                'daily_trend' => $dailyTrend,
+                'status_breakdown' => [
+                    'approved' => $approvedAll,
+                    'pending' => $pendingAll,
+                    'other' => $otherAll,
+                    'total' => $totalAll,
+                ],
+                'top_rooms' => $topRooms,
             ],
             'bookings' => $bookings,
             'filters' => $request->only('status', 'date'),

@@ -11,6 +11,7 @@ const STEPS = [
 
 const RULES = [
     'Jam operasional peminjaman ruang berlaku pukul 05.00–22.00 WIB.',
+    'Pengajuan peminjaman wajib dilakukan minimal H-1 sebelum tanggal kegiatan (tanggal hari ini dan yang sudah lewat tidak dapat dipilih).',
     'Durasi peminjaman minimal 30 menit dan tidak boleh melewati hari kegiatan yang sama.',
     'Slot jadwal baru akan ditahan setelah formulir pengajuan yang valid berhasil dikirim.',
     'Status pending berwarna amber, disetujui berwarna hijau, dan setiap status selalu disertai label teks.',

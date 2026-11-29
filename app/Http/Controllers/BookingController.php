@@ -164,8 +164,9 @@ class BookingController extends Controller
         $start = CarbonImmutable::createFromFormat('Y-m-d H:i', $data['date'].' '.$data['start'], 'Asia/Jakarta');
         $end = $data['end'] === '24:00' ? CarbonImmutable::parse($data['date'], 'Asia/Jakarta')->addDay() : CarbonImmutable::createFromFormat('Y-m-d H:i', $data['date'].' '.$data['end'], 'Asia/Jakarta');
         $errors = [];
-        if ($start->lt(CarbonImmutable::now('Asia/Jakarta'))) {
-            $errors['date'] = 'Waktu mulai harus di masa depan.';
+        $minStart = CarbonImmutable::now('Asia/Jakarta')->addDay()->startOfDay();
+        if ($start->lt($minStart)) {
+            $errors['date'] = 'Pengajuan peminjaman minimal H-1 (paling cepat untuk besok).';
         }
         if ($start->format('H:i') < '05:00' || $start->format('H:i') > '21:30') {
             $errors['start'] = 'Jam operasional mulai 05.00–21.30.';

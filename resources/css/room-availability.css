@@ -1210,3 +1210,38 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+.rk-timeline-locked-banner {
+    border-color: rgba(251, 191, 36, 0.28);
+    background: rgba(245, 158, 11, 0.1);
+    color: #fde68a;
+}
+
+.rk-timeline-jump-btn {
+    flex: none;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.rk-timeline-jump-btn:hover {
+    background: #fff;
+    border-color: #fff;
+    color: #111;
+}
+
+.rk-timeline-slot-row.is-locked {
+    cursor: default;
+}
+
+.rk-timeline-slot-row.is-locked:hover {
+    background: transparent;
+}

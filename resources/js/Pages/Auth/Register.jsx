@@ -123,6 +123,35 @@ export default function Register() {
                 </button>
             </form>
 
+            <div className="auth-divider" aria-hidden="true">
+                <span>atau</span>
+            </div>
+
+            <a
+                href={route('auth.google.redirect', { mode: 'register' })}
+                className="auth-google-btn"
+            >
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path
+                        fill="#EA4335"
+                        d="M12 10.2v3.9h5.5c-.24 1.25-.95 2.3-2.02 3.01l3.27 2.54c1.9-1.75 3-4.33 3-7.39 0-.71-.06-1.4-.18-2.06H12z"
+                    />
+                    <path
+                        fill="#34A853"
+                        d="M12 22c2.7 0 4.96-.9 6.62-2.44l-3.27-2.54c-.9.61-2.05.97-3.35.97-2.58 0-4.76-1.74-5.54-4.08H3.08v2.62A9.99 9.99 0 0012 22z"
+                    />
+                    <path
+                        fill="#FBBC05"
+                        d="M6.46 13.91a5.98 5.98 0 010-3.82V7.47H3.08a9.99 9.99 0 000 9.06l3.38-2.62z"
+                    />
+                    <path
+                        fill="#4285F4"
+                        d="M12 6.01c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.01 14.69 2 12 2A9.99 9.99 0 003.08 7.47l3.38 2.62C7.24 7.75 9.42 6.01 12 6.01z"
+                    />
+                </svg>
+                <span>Daftar dengan Google</span>
+            </a>
+
             <p className="auth-switch">
                 Sudah punya akun? <Link href={route('login')}>Masuk</Link>
             </p>
