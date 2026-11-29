@@ -61,6 +61,45 @@ class RuangKampusTest extends TestCase
         $response->assertOk()->assertJsonMissing(['phone' => $owner->phone])->assertJsonMissing(['identity_number' => '12001']);
     }
 
+    public function test_admin_can_upload_and_replace_room_photo(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $building = Building::create(['name' => 'Cacuk', 'slug' => 'cacuk', 'description' => 'Demo']);
+
+        $this->actingAs($admin)->post(route('admin.rooms.store'), [
+            'building_id' => $building->id,
+            'name' => 'Ruang Melati',
+            'room_type' => 'Ruang Rapat',
+            'capacity' => 25,
+            'location_label' => 'Lantai 2',
+            'description' => 'Ruang rapat nyaman.',
+            'photo' => UploadedFile::fake()->image('melati.jpg', 800, 600),
+        ])->assertRedirect();
+
+        $room = Room::where('name', 'Ruang Melati')->firstOrFail();
+        $this->assertNotNull($room->image_path);
+        $this->assertStringStartsWith('/storage/rooms/', $room->image_path);
+        $firstRelative = substr($room->image_path, strlen('/storage/'));
+        Storage::disk('public')->assertExists($firstRelative);
+
+        $this->actingAs($admin)->patch(route('admin.rooms.update', $room), [
+            'building_id' => $building->id,
+            'name' => 'Ruang Melati',
+            'room_type' => 'Ruang Rapat',
+            'capacity' => 25,
+            'location_label' => 'Lantai 2',
+            'description' => 'Ruang rapat diperbarui.',
+            'photo' => UploadedFile::fake()->image('melati-baru.png', 800, 600),
+        ])->assertRedirect();
+
+        $room->refresh();
+        $secondRelative = substr($room->image_path, strlen('/storage/'));
+        $this->assertNotSame($firstRelative, $secondRelative);
+        Storage::disk('public')->assertMissing($firstRelative);
+        Storage::disk('public')->assertExists($secondRelative);
+    }
+
     private function fixtures(): array
     {
         $building = Building::create(['name' => 'Cacuk', 'slug' => 'cacuk', 'description' => 'Demo']);
@@ -78,6 +117,6 @@ class RuangKampusTest extends TestCase
 
     private function payload(Room $room, string $date, string $start, string $end): array
     {
-        return ['room_id' => $room->id, 'date' => $date, 'start' => $start, 'end' => $end, 'event_name' => 'Rapat kegiatan', 'event_description' => 'Deskripsi rapat kegiatan yang cukup panjang.', 'participant_count' => 10, 'applicant_name' => 'Peminjam', 'identity_number' => '12001', 'phone' => '08123', 'organizer_name' => 'Unit Demo', 'request_key' => (string) Str::uuid(), 'consent' => '1', 'signature' => UploadedFile::fake()->image('signature.png',300,100)];
+        return ['room_id' => $room->id, 'date' => $date, 'start' => $start, 'end' => $end, 'event_name' => 'Rapat kegiatan', 'event_description' => 'Deskripsi rapat kegiatan yang cukup panjang.', 'participant_count' => 10, 'applicant_name' => 'Peminjam', 'identity_number' => '12001', 'phone' => '08123', 'organizer_name' => 'Unit Demo', 'request_key' => (string) Str::uuid(), 'consent' => '1', 'signature' => UploadedFile::fake()->image('signature.png', 300, 100)];
     }
 }

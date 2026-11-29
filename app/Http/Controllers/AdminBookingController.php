@@ -15,19 +15,34 @@ use Inertia\Inertia;
 
 class AdminBookingController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        return Inertia::render('Admin/Dashboard', [
-            'counts' => ['pending' => Booking::where('status', 'pending')->count(), 'upcoming' => Booking::where('status', 'approved')->where('starts_at', '>', now())->count(), 'today' => Booking::whereIn('status', ['pending', 'approved'])->whereDate('starts_at', today())->count()],
-            'pending' => Booking::with('room.building', 'user')->where('status', 'pending')->oldest()->take(6)->get(),
-        ]);
+        return $this->renderDashboard($request);
     }
 
     public function index(Request $request)
     {
-        $items = Booking::with('room.building', 'user')->when($request->status, fn ($q, $v) => $q->where('status', $v))->when($request->date, fn ($q, $v) => $q->whereDate('starts_at', $v))->latest()->paginate(15)->withQueryString();
+        return $this->renderDashboard($request);
+    }
 
-        return Inertia::render('Admin/Bookings', ['bookings' => $items, 'filters' => $request->only('status', 'date')]);
+    private function renderDashboard(Request $request)
+    {
+        $bookings = Booking::with('room.building', 'user')
+            ->when($request->status, fn ($q, $v) => $q->where('status', $v))
+            ->when($request->date, fn ($q, $v) => $q->whereDate('starts_at', $v))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('Admin/Dashboard', [
+            'counts' => [
+                'pending' => Booking::where('status', 'pending')->count(),
+                'upcoming' => Booking::where('status', 'approved')->where('starts_at', '>', now())->count(),
+                'today' => Booking::whereIn('status', ['pending', 'approved'])->whereDate('starts_at', today())->count(),
+            ],
+            'bookings' => $bookings,
+            'filters' => $request->only('status', 'date'),
+        ]);
     }
 
     public function show(Booking $booking)
@@ -39,10 +54,50 @@ class AdminBookingController extends Controller
     {
         $date = $request->date ?: now('Asia/Jakarta')->toDateString();
         $start = CarbonImmutable::parse($date, 'Asia/Jakarta')->startOfDay()->utc();
-        $items = Booking::with('room.building', 'user')->whereIn('status', ['pending', 'approved'])->where('starts_at', '<', $start->addDay())->where('ends_at', '>', $start)
-            ->when($request->building, fn ($q, $v) => $q->whereHas('room', fn ($r) => $r->where('building_id', $v)))->orderBy('starts_at')->get();
+        $items = Booking::with('room.building', 'user')
+            ->whereIn('status', ['pending', 'approved'])
+            ->where('starts_at', '<', $start->addDay())
+            ->where('ends_at', '>', $start)
+            ->when($request->building, fn ($q, $v) => $q->whereHas('room', fn ($r) => $r->where('building_id', $v)))
+            ->when($request->room, fn ($q, $v) => $q->where('room_id', $v))
+            ->orderBy('starts_at')
+            ->get()
+            ->map(function (Booking $b) {
+                $startLocal = $b->starts_at->timezone('Asia/Jakarta');
+                $endLocal = $b->ends_at->timezone('Asia/Jakarta');
 
-        return Inertia::render('Admin/Schedule', ['bookings' => $items, 'date' => $date, 'building' => $request->building, 'buildings' => Building::whereNull('archived_at')->orderBy('name')->get()]);
+                return [
+                    'id' => $b->id,
+                    'event_name' => $b->event_name,
+                    'organizer_name' => $b->organizer_name,
+                    'status' => $b->status,
+                    'starts_at' => $b->starts_at,
+                    'ends_at' => $b->ends_at,
+                    'start_time' => $startLocal->format('H:i'),
+                    'end_time' => $endLocal->isStartOfDay() ? '24:00' : $endLocal->format('H:i'),
+                    'room' => [
+                        'id' => $b->room->id,
+                        'name' => $b->room->name,
+                        'building' => [
+                            'id' => $b->room->building->id,
+                            'name' => $b->room->building->name,
+                        ],
+                    ],
+                ];
+            });
+
+        $buildings = Building::whereNull('archived_at')
+            ->with(['rooms' => fn ($q) => $q->whereNull('archived_at')->orderBy('name')])
+            ->orderBy('name')
+            ->get();
+
+        return Inertia::render('Admin/Schedule', [
+            'bookings' => $items,
+            'date' => $date,
+            'building' => $request->building,
+            'room' => $request->room,
+            'buildings' => $buildings,
+        ]);
     }
 
     public function approve(Request $request, Booking $booking)
@@ -105,7 +160,7 @@ class AdminBookingController extends Controller
             $bytes = $dompdf->output();
             $path = "letters/{$booking->reference}.pdf";
             Storage::disk('private')->put($path, $bytes);
-            $letter->update(['generation_status' => 'ready', 'pdf_path' => $path, 'pdf_sha256' => hash('sha256',$bytes)]);
+            $letter->update(['generation_status' => 'ready', 'pdf_path' => $path, 'pdf_sha256' => hash('sha256', $bytes)]);
         } catch (\Throwable $e) {
             report($e);
             $letter->update(['generation_status' => 'failed']);

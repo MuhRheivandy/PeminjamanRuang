@@ -73,18 +73,11 @@ function AdminNavIcon({ name }) {
 
 const adminNavGroups = [
     {
-        label: 'Operasional',
+        label: 'Menu',
         items: [
-            ['Ringkasan', 'admin.dashboard', 'dashboard'],
-            ['Pengajuan Masuk', 'admin.bookings.index', 'inbox'],
+            ['Dashboard', 'admin.dashboard', 'dashboard'],
             ['Jadwal', 'admin.schedule', 'schedule'],
-        ],
-    },
-    {
-        label: 'Master Data',
-        items: [
-            ['Gedung', 'admin.buildings.index', 'buildings'],
-            ['Ruangan', 'admin.rooms.index', 'rooms'],
+            ['Gedung & Ruangan', 'admin.buildings.index', 'buildings'],
         ],
     },
     {
@@ -251,7 +244,6 @@ export default function AuthenticatedLayout({
                             <span className="admin-brand-mark">R</span>
                             <span>RuangKampus</span>
                         </Link>
-                        <span className="admin-role-tag">Admin</span>
                     </div>
 
                     <nav
@@ -267,6 +259,17 @@ export default function AuthenticatedLayout({
                                     {group.items.map(([label, name, icon]) => {
                                         const isActive =
                                             route().current(name) ||
+                                            (name === 'admin.dashboard' &&
+                                                route().current(
+                                                    'admin.bookings.*',
+                                                )) ||
+                                            (name === 'admin.buildings.index' &&
+                                                (route().current(
+                                                    'admin.buildings.*',
+                                                ) ||
+                                                    route().current(
+                                                        'admin.rooms.*',
+                                                    ))) ||
                                             (name.endsWith('.index') &&
                                                 route().current(
                                                     name.replace('.index', '.*'),
