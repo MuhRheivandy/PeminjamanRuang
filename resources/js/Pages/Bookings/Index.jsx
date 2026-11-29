@@ -78,24 +78,28 @@ export default function Index({ bookings, filters }) {
                 {bookings.data.length ? (
                     <>
                         <BookingTable items={bookings.data} />
-                        <div className="mt-5 flex justify-end gap-2">
-                            {bookings.links.map((l, i) => (
-                                <Link
-                                    key={i}
-                                    preserveScroll
-                                    className={
-                                        'btn ' +
-                                        (l.active ? 'btn-soft' : 'btn-light') +
-                                        (l.url
-                                            ? ''
-                                            : ' pointer-events-none opacity-40')
-                                    }
-                                    href={l.url || '#'}
-                                >
-                                    {formatPaginationLabel(l.label)}
-                                </Link>
-                            ))}
-                        </div>
+                        {bookings.last_page > 1 && (
+                            <div className="mt-5 flex justify-end gap-2">
+                                {bookings.links.map((l, i) => (
+                                    <Link
+                                        key={i}
+                                        preserveScroll
+                                        className={
+                                            'btn ' +
+                                            (l.active
+                                                ? 'btn-soft'
+                                                : 'btn-light') +
+                                            (l.url
+                                                ? ''
+                                                : ' pointer-events-none opacity-40')
+                                        }
+                                        href={l.url || '#'}
+                                    >
+                                        {formatPaginationLabel(l.label)}
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
                     </>
                 ) : (
                     <Empty title="Belum ada pengajuan" />

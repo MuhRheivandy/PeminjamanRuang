@@ -1,8 +1,9 @@
 import '@/../css/room-availability.css';
+import BookingDetailModal from '@/Components/BookingDetailModal';
 import GlideSelect from '@/Components/GlideSelect';
 import { StatusBadge } from '@/Components/UI';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
 const START_HOUR = 5;
@@ -195,6 +196,12 @@ export default function Schedule({
         year: selectedDateObj.getFullYear(),
         month: selectedDateObj.getMonth(),
     });
+    const [selectedBookingId, setSelectedBookingId] = useState(null);
+
+    const selectedBooking = useMemo(
+        () => bookings.find((b) => b.id === selectedBookingId) || null,
+        [bookings, selectedBookingId],
+    );
 
     useEffect(() => {
         setViewMonth({
@@ -299,7 +306,9 @@ export default function Schedule({
         <AuthenticatedLayout>
             <Head title="Jadwal" />
 
-            <div className="admin-schedule-shell">
+            <div
+                className={`admin-schedule-shell admin-master-page${selectedBooking ? ' is-modal-open' : ''}`}
+            >
                 {/* Center Main Area: 05:00 - 22:00 Hourly Timeline */}
                 <div className="admin-schedule-center">
                     <div className="admin-schedule-head">
@@ -413,12 +422,14 @@ export default function Schedule({
                                         const leftPct = item.col * widthPct;
 
                                         return (
-                                            <Link
+                                            <button
+                                                type="button"
                                                 key={item.id}
-                                                href={route(
-                                                    'admin.bookings.show',
-                                                    item.id,
-                                                )}
+                                                onClick={() =>
+                                                    setSelectedBookingId(
+                                                        item.id,
+                                                    )
+                                                }
                                                 className={`rk-booking-block admin-booking-block rk-booking-block--${item.status}`}
                                                 style={{
                                                     top: `${item.top + 5}px`,
@@ -461,7 +472,7 @@ export default function Schedule({
                                                         />
                                                     </div>
                                                 </div>
-                                            </Link>
+                                            </button>
                                         );
                                     })}
                                 </div>
@@ -592,6 +603,11 @@ export default function Schedule({
                     </section>
                 </aside>
             </div>
+
+            <BookingDetailModal
+                booking={selectedBooking}
+                onClose={() => setSelectedBookingId(null)}
+            />
         </AuthenticatedLayout>
     );
 }

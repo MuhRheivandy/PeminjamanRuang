@@ -27,11 +27,11 @@ class AdminBookingController extends Controller
 
     private function renderDashboard(Request $request)
     {
-        $bookings = Booking::with('room.building', 'user')
+        $bookings = Booking::with('room.building', 'user', 'events', 'letter')
             ->when($request->status, fn ($q, $v) => $q->where('status', $v))
             ->when($request->date, fn ($q, $v) => $q->whereDate('starts_at', $v))
             ->latest()
-            ->paginate(15)
+            ->paginate(10)
             ->withQueryString();
 
         return Inertia::render('Admin/Dashboard', [
@@ -54,7 +54,7 @@ class AdminBookingController extends Controller
     {
         $date = $request->date ?: now('Asia/Jakarta')->toDateString();
         $start = CarbonImmutable::parse($date, 'Asia/Jakarta')->startOfDay()->utc();
-        $items = Booking::with('room.building', 'user')
+        $items = Booking::with('room.building', 'user', 'events', 'letter')
             ->whereIn('status', ['pending', 'approved'])
             ->where('starts_at', '<', $start->addDay())
             ->where('ends_at', '>', $start)
@@ -68,13 +68,23 @@ class AdminBookingController extends Controller
 
                 return [
                     'id' => $b->id,
+                    'reference' => $b->reference,
                     'event_name' => $b->event_name,
+                    'event_description' => $b->event_description,
                     'organizer_name' => $b->organizer_name,
+                    'applicant_name' => $b->applicant_name,
+                    'identity_number' => $b->identity_number,
+                    'phone' => $b->phone,
+                    'participant_count' => $b->participant_count,
                     'status' => $b->status,
+                    'rejection_reason' => $b->rejection_reason,
+                    'cancellation_reason' => $b->cancellation_reason,
                     'starts_at' => $b->starts_at,
                     'ends_at' => $b->ends_at,
                     'start_time' => $startLocal->format('H:i'),
                     'end_time' => $endLocal->isStartOfDay() ? '24:00' : $endLocal->format('H:i'),
+                    'events' => $b->events,
+                    'letter' => $b->letter,
                     'room' => [
                         'id' => $b->room->id,
                         'name' => $b->room->name,

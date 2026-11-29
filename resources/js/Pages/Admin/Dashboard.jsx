@@ -1,4 +1,5 @@
 import '@/../css/room-availability.css';
+import BookingDetailModal from '@/Components/BookingDetailModal';
 import GlideSelect from '@/Components/GlideSelect';
 import { BookingTable, Empty, PageTitle } from '@/Components/UI';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -132,6 +133,13 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
         year: activeDateObj.getFullYear(),
         month: activeDateObj.getMonth(),
     });
+    const [selectedBookingId, setSelectedBookingId] = useState(null);
+
+    const selectedBooking = useMemo(
+        () =>
+            bookings.data.find((b) => b.id === selectedBookingId) || null,
+        [bookings.data, selectedBookingId],
+    );
 
     useEffect(() => {
         setViewMonth({
@@ -189,11 +197,12 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
         <AuthenticatedLayout>
             <Head title="Dashboard admin" />
 
-            <div className="admin-master-shell">
+            <div
+                className={`admin-master-shell admin-master-page${selectedBooking ? ' is-modal-open' : ''}`}
+            >
                 {/* Center Main Area */}
                 <div className="admin-master-center">
                     <PageTitle
-                        eyebrow="Panel pengelola"
                         title="Dashboard"
                         text="Pantau statistik peminjaman serta periksa seluruh pengajuan ruangan secara langsung."
                     />
@@ -240,19 +249,10 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
                                     radius={10}
                                     menuWidth={210}
                                     placement="bottom"
-                                    align="left"
+                                    align="right"
                                     popDuration={180}
                                     glideDuration={220}
                                     rememberPosition
-                                />
-
-                                <input
-                                    className="input !w-auto"
-                                    type="date"
-                                    value={currentDate}
-                                    onChange={(e) =>
-                                        updateFilter({ date: e.target.value })
-                                    }
                                 />
 
                                 {(currentStatus || currentDate) && (
@@ -274,27 +274,33 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
 
                         {bookings.data.length ? (
                             <>
-                                <BookingTable items={bookings.data} admin />
-                                <div className="mt-5 flex justify-end gap-2">
-                                    {bookings.links.map((l, i) => (
-                                        <Link
-                                            key={i}
-                                            preserveScroll
-                                            className={
-                                                'btn ' +
-                                                (l.active
-                                                    ? 'btn-soft'
-                                                    : 'btn-light') +
-                                                (l.url
-                                                    ? ''
-                                                    : ' pointer-events-none opacity-40')
-                                            }
-                                            href={l.url || '#'}
-                                        >
-                                            {formatPaginationLabel(l.label)}
-                                        </Link>
-                                    ))}
-                                </div>
+                                <BookingTable
+                                    items={bookings.data}
+                                    admin
+                                    onView={(b) => setSelectedBookingId(b.id)}
+                                />
+                                {bookings.last_page > 1 && (
+                                    <div className="mt-5 flex justify-end gap-2">
+                                        {bookings.links.map((l, i) => (
+                                            <Link
+                                                key={i}
+                                                preserveScroll
+                                                className={
+                                                    'btn ' +
+                                                    (l.active
+                                                        ? 'btn-soft'
+                                                        : 'btn-light') +
+                                                    (l.url
+                                                        ? ''
+                                                        : ' pointer-events-none opacity-40')
+                                                }
+                                                href={l.url || '#'}
+                                            >
+                                                {formatPaginationLabel(l.label)}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
                             </>
                         ) : (
                             <Empty title="Tidak ada pengajuan pada filter ini" />
@@ -412,6 +418,11 @@ export default function Dashboard({ counts, bookings, filters = {} }) {
                     </section>
                 </aside>
             </div>
+
+            <BookingDetailModal
+                booking={selectedBooking}
+                onClose={() => setSelectedBookingId(null)}
+            />
         </AuthenticatedLayout>
     );
 }
