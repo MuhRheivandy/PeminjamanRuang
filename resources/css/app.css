@@ -65,3 +65,47 @@
 .pw-rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pw-rule{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);color:#a1a1aa;font-size:.72rem;line-height:1.2;transition:background 150ms ease,border-color 150ms ease,color 150ms ease}
 .pw-rule.is-ok{border-color:rgba(52,211,153,.48);background:rgba(16,185,129,.14);color:#6ee7b7}
+
+/* 3-Step OTP Password Reset */
+.otp-stepper{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:22px}
+.otp-step{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.4);font-size:.72rem;letter-spacing:.01em;transition:color 200ms ease}
+.otp-step.is-active{color:#fff}
+.otp-step.is-done{color:#6ee7b7}
+.otp-step-dot{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:.7rem;font-variant-numeric:tabular-nums;transition:all 220ms ease}
+.otp-step.is-active .otp-step-dot{border-color:rgba(255,255,255,.85);background:#fff;color:#090909;box-shadow:0 0 18px rgba(255,255,255,.32)}
+.otp-step.is-done .otp-step-dot{border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.18);color:#6ee7b7}
+.otp-step-label{white-space:nowrap}
+.otp-step-line{width:18px;height:1px;background:rgba(255,255,255,.14);margin:0 2px;transition:background 220ms ease}
+.otp-step-line.is-done{background:rgba(52,211,153,.55)}
+
+.otp-status-banner{margin-top:0;margin-bottom:18px;text-align:center}
+.otp-stage-panel{animation:otpFadeSlide 280ms cubic-bezier(.22,1,.36,1)}
+
+.otp-email-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:9px 13px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(255,255,255,.045);font-size:.82rem;color:rgba(255,255,255,.84)}
+.otp-email-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.otp-email-change{flex:none;border:0;background:transparent;color:rgba(255,255,255,.65);font:inherit;font-size:.76rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px;transition:color 150ms ease}
+.otp-email-change:hover{color:#fff}
+
+.otp-form{margin-top:20px}
+.otp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.otp-grid.is-error{animation:otpShake 360ms cubic-bezier(.36,.07,.19,.97)}
+.otp-digit{width:100%;height:56px;padding:0;text-align:center;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(3,3,3,.48);color:#fff;font:inherit;font-size:1.38rem;font-weight:500;font-variant-numeric:tabular-nums;caret-color:#fff;outline:0;box-shadow:inset 0 1px 8px rgba(0,0,0,.28);transition:transform 170ms cubic-bezier(.22,1,.36,1),border-color 170ms ease,background 170ms ease,box-shadow 170ms ease}
+.otp-digit:hover{border-color:rgba(255,255,255,.28)}
+.otp-digit:focus{transform:translateY(-2px);border-color:rgba(255,255,255,.78);background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(255,255,255,.12),0 10px 24px -10px rgba(255,255,255,.35)}
+.otp-digit.is-filled{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.08);animation:otpPop 200ms cubic-bezier(.22,1,.36,1)}
+.otp-grid.is-error .otp-digit{border-color:rgba(248,113,113,.65);box-shadow:0 0 0 2px rgba(239,68,68,.16)}
+.otp-error{margin:-6px 0 0;text-align:center}
+
+.otp-resend-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;color:rgba(255,255,255,.5);font-size:.78rem}
+.otp-countdown{color:rgba(255,255,255,.76);font-variant-numeric:tabular-nums}
+.otp-resend-btn{border:0;background:transparent;padding:0;color:#fff;font:inherit;font-size:.78rem;cursor:pointer;text-decoration:underline;text-underline-offset:4px;transition:opacity 150ms ease}
+.otp-resend-btn:hover{opacity:.82}
+.otp-resend-btn:disabled{opacity:.45;cursor:not-allowed}
+
+.otp-verified-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0 auto 4px;padding:4px 11px;border:1px solid rgba(52,211,153,.42);border-radius:999px;background:rgba(16,185,129,.14);color:#6ee7b7;font-size:.72rem;letter-spacing:.04em}
+
+@keyframes otpFadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes otpPop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes otpShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+
+@media(max-width:440px){.otp-grid{gap:6px}.otp-digit{height:48px;font-size:1.2rem;border-radius:11px}.otp-step-label{display:none}}
