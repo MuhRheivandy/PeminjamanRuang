@@ -66,7 +66,7 @@ export default function Register() {
                             onChange={(event) =>
                                 setData('password', event.target.value)
                             }
-                            placeholder="Minimal 8 karakter"
+                            placeholder="Min. 8 karakter (huruf, angka, simbol)"
                         />
                         <PasswordToggle
                             visible={visiblePasswords.password}
@@ -77,6 +77,21 @@ export default function Register() {
                                 }))
                             }
                         />
+                    </div>
+                    <div className="pw-rules" aria-live="polite">
+                        {[
+                            ['8+ karakter', data.password.length >= 8],
+                            ['Huruf', /[A-Za-z]/.test(data.password)],
+                            ['Angka', /\d/.test(data.password)],
+                            ['Simbol', /[^A-Za-z0-9]/.test(data.password)],
+                        ].map(([label, ok]) => (
+                            <span
+                                key={label}
+                                className={`pw-rule${ok ? ' is-ok' : ''}`}
+                            >
+                                {ok ? '✓' : '•'} {label}
+                            </span>
+                        ))}
                     </div>
                 </Field>
 

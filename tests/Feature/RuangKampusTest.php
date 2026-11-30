@@ -19,7 +19,7 @@ class RuangKampusTest extends TestCase
 
     public function test_registration_cannot_choose_admin_role(): void
     {
-        $this->post('/register', ['name' => 'Borrower', 'email' => 'borrower@example.test', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'admin']);
+        $this->post('/register', ['name' => 'Borrower', 'email' => 'borrower@example.test', 'password' => 'Password!1', 'password_confirmation' => 'Password!1', 'role' => 'admin']);
         $this->assertDatabaseHas('users', ['email' => 'borrower@example.test', 'role' => 'borrower']);
     }
 

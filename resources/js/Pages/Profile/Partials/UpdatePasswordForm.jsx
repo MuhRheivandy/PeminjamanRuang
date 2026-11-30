@@ -92,12 +92,27 @@ export default function UpdatePasswordForm({
                             type={showNew ? 'text' : 'password'}
                             className="rk-popup-input rk-popup-input--password"
                             autoComplete="new-password"
-                            placeholder="Minimal 8 karakter"
+                            placeholder="Min. 8 karakter (huruf, angka, simbol)"
                         />
                         <PasswordToggle
                             visible={showNew}
                             onToggle={() => setShowNew((prev) => !prev)}
                         />
+                    </div>
+                    <div className="pw-rules" aria-live="polite">
+                        {[
+                            ['8+ karakter', data.password.length >= 8],
+                            ['Huruf', /[A-Za-z]/.test(data.password)],
+                            ['Angka', /\d/.test(data.password)],
+                            ['Simbol', /[^A-Za-z0-9]/.test(data.password)],
+                        ].map(([label, ok]) => (
+                            <span
+                                key={label}
+                                className={`pw-rule${ok ? ' is-ok' : ''}`}
+                            >
+                                {ok ? '✓' : '•'} {label}
+                            </span>
+                        ))}
                     </div>
                     {errors.password && (
                         <p className="rk-popup-error">{errors.password}</p>

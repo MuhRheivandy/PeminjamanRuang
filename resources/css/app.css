@@ -60,3 +60,8 @@
 .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.12)}
 .auth-google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:0 16px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.06);color:#f4f4f5;font-size:.9rem;font-weight:500;text-decoration:none;transition:background 170ms ease,border-color 170ms ease,transform 170ms ease,box-shadow 170ms ease}
 .auth-google-btn:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.32);color:#fff;transform:translateY(-1px);box-shadow:0 10px 24px -12px rgba(255,255,255,.25)}
+
+
+.pw-rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pw-rule{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);color:#a1a1aa;font-size:.72rem;line-height:1.2;transition:background 150ms ease,border-color 150ms ease,color 150ms ease}
+.pw-rule.is-ok{border-color:rgba(52,211,153,.48);background:rgba(16,185,129,.14);color:#6ee7b7}

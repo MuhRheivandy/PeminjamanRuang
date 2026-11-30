@@ -42,13 +42,20 @@ class DatabaseSeeder extends Seeder
         }
         fclose($handle);
 
-        foreach ([
-            ['name' => 'Admin RuangKampus', 'email' => env('DEMO_ADMIN_EMAIL'), 'password' => env('DEMO_ADMIN_PASSWORD'), 'role' => 'admin', 'identity_number' => 'ADM-001', 'phone' => '081234567890'],
-            ['name' => 'Peminjam Demo', 'email' => env('DEMO_BORROWER_EMAIL'), 'password' => env('DEMO_BORROWER_PASSWORD'), 'role' => 'borrower', 'identity_number' => '120220001', 'phone' => '081298765432'],
-        ] as $demo) {
-            if ($demo['email'] && $demo['password']) {
-                User::updateOrCreate(['email' => $demo['email']], $demo);
-            }
+        $adminEmail = env('DEMO_ADMIN_EMAIL', 'admin@ruangkampus.test');
+        $adminPassword = env('DEMO_ADMIN_PASSWORD', 'RuangKampus-Admin-2026!');
+
+        if ($adminEmail && $adminPassword) {
+            User::updateOrCreate(
+                ['email' => $adminEmail],
+                [
+                    'name' => 'Admin RuangKampus',
+                    'password' => $adminPassword,
+                    'role' => 'admin',
+                    'identity_number' => 'ADM-001',
+                    'phone' => '081234567890',
+                ],
+            );
         }
     }
 }
