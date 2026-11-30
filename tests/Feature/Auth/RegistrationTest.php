@@ -25,8 +25,11 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'Password!1',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('buildings.index', absolute: false));
+        $this->assertGuest();
+        $response
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
     }
 
     public function test_registration_rejects_weak_password_without_number_or_symbol(): void

@@ -131,10 +131,9 @@ class GoogleAuthController extends Controller
 
         $user->forceFill(['email_verified_at' => now()])->save();
 
-        Auth::login($user, true);
-        $request->session()->regenerate();
-
-        return redirect()->route('dashboard');
+        return redirect()
+            ->route('login')
+            ->with('status', 'Akun Google berhasil didaftarkan. Silakan masuk menggunakan tombol Masuk dengan Google.');
     }
 
     private function redirectUri(): string

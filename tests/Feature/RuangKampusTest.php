@@ -140,16 +140,23 @@ class RuangKampusTest extends TestCase
             ->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        // Register with Google creates borrower account & logs in
+        // Register with Google creates borrower account and redirects to login
         $this->withSession(['google_oauth_state' => 'state-2', 'google_oauth_mode' => 'register'])
             ->get(route('auth.google.callback', ['code' => 'abc', 'state' => 'state-2']))
-            ->assertRedirect(route('dashboard'));
-        $this->assertAuthenticated();
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
+        $this->assertGuest();
         $this->assertDatabaseHas('users', [
             'email' => 'mahasiswa@gmail.com',
             'google_id' => 'google-sub-123',
             'role' => 'borrower',
         ]);
+
+        // Now logging in with that registered Google account succeeds
+        $this->withSession(['google_oauth_state' => 'state-3', 'google_oauth_mode' => 'login'])
+            ->get(route('auth.google.callback', ['code' => 'abc', 'state' => 'state-3']))
+            ->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticated();
     }
 
     public function test_admin_maintenance_locks_booking_while_archive_hides_from_borrower(): void
