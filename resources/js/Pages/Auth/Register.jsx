@@ -30,7 +30,7 @@ export default function Register() {
             <div className="auth-heading">
                 <span className="auth-kicker">Akun peminjam</span>
                 <h1>Buat akun</h1>
-                <p>Daftar untuk mulai mengajukan ruang.</p>
+                <p>Daftar menggunakan akun Google (@gmail.com) untuk mulai mengajukan ruang.</p>
             </div>
 
             <form className="auth-form auth-form-register" onSubmit={submit}>
@@ -45,14 +45,14 @@ export default function Register() {
                     />
                 </Field>
 
-                <Field label="Email" error={errors.email}>
+                <Field label="Email Google (@gmail.com)" error={errors.email}>
                     <input
                         className="auth-input"
                         type="email"
                         autoComplete="username"
                         value={data.email}
                         onChange={(event) => setData('email', event.target.value)}
-                        placeholder="nama@email.com"
+                        placeholder="nama@gmail.com"
                     />
                 </Field>
 

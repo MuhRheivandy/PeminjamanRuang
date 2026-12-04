@@ -1,0 +1,13 @@
+/vendor
+/node_modules
+.env
+.env.backup
+.env.production
+/database/database.sqlite
+/docs
+/docs-ruangkampus
+/docs-ruangkampus.zip
+/screenshots-ruangkampus
+/screenshots-ruangkampus.zip
+/storage/logs/*
+/tests

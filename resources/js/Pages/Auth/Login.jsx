@@ -24,7 +24,7 @@ export default function Login({ status, canResetPassword }) {
             <div className="auth-heading">
                 <span className="auth-kicker">Akses RuangKampus</span>
                 <h1>Selamat datang</h1>
-                <p>Masuk untuk melanjutkan peminjaman ruang.</p>
+                <p>Masuk dengan akun Google Anda atau kredensial admin.</p>
             </div>
 
             {status && <div className="auth-status">{status}</div>}

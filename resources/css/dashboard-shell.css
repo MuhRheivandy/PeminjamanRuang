@@ -1788,3 +1788,66 @@
     pointer-events: none;
     transform: none !important;
 }
+
+/* Profile Danger Zone & Delete Account Modal */
+.rk-profile-card--danger {
+    margin-top: 22px;
+    border-color: rgba(248, 113, 113, .28);
+    background: linear-gradient(145deg, rgba(239, 68, 68, .08), rgba(20, 20, 22, .82));
+}
+
+.rk-profile-danger-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.rk-profile-danger-row > div {
+    max-width: 640px;
+}
+
+.rk-profile-danger-row .rk-profile-card-desc {
+    margin-bottom: 0;
+}
+
+.rk-profile-card-eyebrow--danger {
+    color: #fca5a5 !important;
+}
+
+.rk-profile-btn--danger {
+    border: 1px solid rgba(248, 113, 113, .55);
+    background: rgba(239, 68, 68, .18);
+    color: #fecaca;
+    box-shadow: 0 0 18px -6px rgba(239, 68, 68, .55);
+}
+
+.rk-profile-btn--danger:hover:not(:disabled) {
+    border-color: rgba(248, 113, 113, .85);
+    background: rgba(239, 68, 68, .32);
+    color: #fff;
+}
+
+.rk-profile-btn--danger:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.rk-delete-warning {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid rgba(248, 113, 113, .36);
+    border-radius: 14px;
+    background: rgba(239, 68, 68, .11);
+    color: #fecaca;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+.rk-delete-warning strong {
+    color: #fca5a5;
+    font-weight: 500;
+}

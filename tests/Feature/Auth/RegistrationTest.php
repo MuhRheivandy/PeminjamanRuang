@@ -16,11 +16,11 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_new_users_can_register_with_google_email(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'email' => 'testuser@gmail.com',
             'password' => 'Password!1',
             'password_confirmation' => 'Password!1',
         ]);
@@ -29,14 +29,27 @@ class RegistrationTest extends TestCase
         $response
             ->assertRedirect(route('login'))
             ->assertSessionHas('status');
-        $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
+        $this->assertDatabaseHas('users', ['email' => 'testuser@gmail.com']);
+    }
+
+    public function test_registration_rejects_non_google_email(): void
+    {
+        $this->post('/register', [
+            'name' => 'Non Gmail User',
+            'email' => 'test@example.com',
+            'password' => 'Password!1',
+            'password_confirmation' => 'Password!1',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
     }
 
     public function test_registration_rejects_weak_password_without_number_or_symbol(): void
     {
         $this->post('/register', [
             'name' => 'Weak User',
-            'email' => 'weak@example.com',
+            'email' => 'weakuser@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertSessionHasErrors('password');

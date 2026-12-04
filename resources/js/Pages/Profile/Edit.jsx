@@ -2,6 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageTitle } from '@/Components/UI';
 import { Head, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
 
@@ -239,6 +240,31 @@ export default function Edit(props) {
                         </div>
                     </section>
                 </div>
+
+                {user.role !== 'admin' && (
+                    <section className="rk-profile-card rk-profile-card--danger">
+                        <div className="rk-profile-danger-row">
+                            <div>
+                                <span className="rk-profile-card-eyebrow rk-profile-card-eyebrow--danger">
+                                    ZONA BERBAHAYA
+                                </span>
+                                <h3>Hapus akun secara permanen</h3>
+                                <p className="rk-profile-card-desc">
+                                    Menghapus akun akan menghilangkan akses masuk
+                                    dan data profil Anda dari RuangKampus. Anda
+                                    wajib memasukkan kata sandi untuk konfirmasi.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                className="rk-profile-btn rk-profile-btn--danger"
+                                onClick={() => setActiveModal('delete')}
+                            >
+                                Hapus akun
+                            </button>
+                        </div>
+                    </section>
+                )}
             </div>
 
             {activeModal === 'profile' && (
@@ -329,6 +355,49 @@ export default function Edit(props) {
                             onSuccess={() =>
                                 handleSaved('Kata sandi berhasil diperbarui.')
                             }
+                        />
+                    </div>
+                </div>
+            )}
+
+            {activeModal === 'delete' && (
+                <div
+                    className="rk-popup-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="rk-delete-modal-title"
+                    data-grid-scan-ignore
+                    onClick={() => setActiveModal(null)}
+                >
+                    <div
+                        className="rk-popup-card rk-popup-card--compact"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="rk-popup-head">
+                            <div>
+                                <span className="rk-popup-eyebrow rk-profile-card-eyebrow--danger">
+                                    HAPUS AKUN
+                                </span>
+                                <h2 id="rk-delete-modal-title">
+                                    Konfirmasi hapus akun
+                                </h2>
+                                <p>
+                                    Masukkan kata sandi akun Anda untuk
+                                    menghapus akun secara permanen.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                className="rk-popup-close"
+                                aria-label="Tutup"
+                                onClick={() => setActiveModal(null)}
+                            >
+                                <CloseIcon />
+                            </button>
+                        </div>
+
+                        <DeleteUserForm
+                            onCancel={() => setActiveModal(null)}
                         />
                     </div>
                 </div>

@@ -1,15 +1,10 @@
-import DangerButton from '@/Components/DangerButton';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import Modal from '@/Components/Modal';
-import SecondaryButton from '@/Components/SecondaryButton';
-import TextInput from '@/Components/TextInput';
+import PasswordToggle from '@/Components/PasswordToggle';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
-export default function DeleteUserForm({ className = '' }) {
-    const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
+export default function DeleteUserForm({ className = '', onCancel }) {
     const passwordInput = useRef();
+    const [showPassword, setShowPassword] = useState(false);
 
     const {
         data,
@@ -18,103 +13,84 @@ export default function DeleteUserForm({ className = '' }) {
         processing,
         reset,
         errors,
-        clearErrors,
     } = useForm({
         password: '',
     });
 
-    const confirmUserDeletion = () => {
-        setConfirmingUserDeletion(true);
-    };
-
-    const deleteUser = (e) => {
-        e.preventDefault();
+    const deleteUser = (event) => {
+        event.preventDefault();
 
         destroy(route('profile.destroy'), {
             preserveScroll: true,
-            onSuccess: () => closeModal(),
-            onError: () => passwordInput.current.focus(),
-            onFinish: () => reset(),
+            onError: () => {
+                reset('password');
+                passwordInput.current?.focus();
+            },
+            onFinish: () => reset('password'),
         });
     };
 
-    const closeModal = () => {
-        setConfirmingUserDeletion(false);
-
-        clearErrors();
-        reset();
-    };
-
     return (
-        <section className={`space-y-6 ${className}`}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Delete Account
-                </h2>
+        <form onSubmit={deleteUser} className={`rk-popup-form ${className}`}>
+            <div className="rk-popup-stack">
+                <div className="rk-delete-warning">
+                    <strong>Tindakan ini tidak dapat dibatalkan.</strong>
+                    <span>
+                        Seluruh data profil dan riwayat pengajuan non-aktif Anda
+                        akan dihapus permanen. Pastikan tidak ada pengajuan
+                        ruangan yang masih aktif sebelum melanjutkan.
+                    </span>
+                </div>
 
-                <p className="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Before deleting your account,
-                    please download any data or information that you wish to
-                    retain.
-                </p>
-            </header>
-
-            <DangerButton onClick={confirmUserDeletion}>
-                Delete Account
-            </DangerButton>
-
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete your account?
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-600">
-                        Once your account is deleted, all of its resources and
-                        data will be permanently deleted. Please enter your
-                        password to confirm you would like to permanently delete
-                        your account.
-                    </p>
-
-                    <div className="mt-6">
-                        <InputLabel
-                            htmlFor="password"
-                            value="Password"
-                            className="sr-only"
-                        />
-
-                        <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
+                <div className="rk-popup-field">
+                    <label htmlFor="delete_account_password">
+                        Konfirmasi kata sandi
+                    </label>
+                    <div className="rk-popup-password-wrap">
+                        <input
+                            id="delete_account_password"
                             ref={passwordInput}
+                            type={showPassword ? 'text' : 'password'}
+                            name="password"
                             value={data.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
+                            onChange={(event) =>
+                                setData('password', event.target.value)
                             }
-                            className="mt-1 block w-3/4"
-                            isFocused
-                            placeholder="Password"
+                            className="rk-popup-input rk-popup-input--password"
+                            autoComplete="current-password"
+                            placeholder="Masukkan kata sandi akun Anda"
+                            autoFocus
                         />
-
-                        <InputError
-                            message={errors.password}
-                            className="mt-2"
+                        <PasswordToggle
+                            visible={showPassword}
+                            onToggle={() => setShowPassword((prev) => !prev)}
                         />
                     </div>
+                    {errors.password && (
+                        <p className="rk-popup-error" role="alert">
+                            {errors.password}
+                        </p>
+                    )}
+                </div>
+            </div>
 
-                    <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>
-                            Cancel
-                        </SecondaryButton>
-
-                        <DangerButton className="ms-3" disabled={processing}>
-                            Delete Account
-                        </DangerButton>
-                    </div>
-                </form>
-            </Modal>
-        </section>
+            <div className="rk-popup-actions">
+                <button
+                    type="button"
+                    className="rk-profile-btn rk-profile-btn--secondary"
+                    onClick={onCancel}
+                    disabled={processing}
+                >
+                    Batal
+                </button>
+                <button
+                    type="submit"
+                    className="rk-profile-btn rk-profile-btn--danger"
+                    disabled={processing || !data.password}
+                >
+                    {processing ? 'Menghapus akun…' : 'Hapus akun permanen'}
+                </button>
+            </div>
+        </form>
     );
 }
