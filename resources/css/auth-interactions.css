@@ -166,3 +166,321 @@
         background-position: 68% center;
     }
 }
+
+/* Interactive Brand Button & Team Credits Modal */
+.auth-brand--interactive {
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    padding: 6px 12px 6px 6px;
+    font: inherit;
+    cursor: pointer;
+    transition:
+        background 200ms ease,
+        border-color 200ms ease,
+        transform 200ms cubic-bezier(.22, 1, .36, 1),
+        box-shadow 220ms ease;
+}
+
+.auth-brand--interactive:hover {
+    border-color: rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .07);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px -12px rgba(255, 255, 255, .22);
+}
+
+.auth-brand--interactive:hover .auth-brand-mark {
+    border-color: rgba(255, 255, 255, .48);
+    background: rgba(255, 255, 255, .16);
+}
+
+.auth-brand--interactive:active {
+    transform: translateY(0) scale(.97);
+}
+
+.auth-shell.is-team-open .auth-stage {
+    filter: blur(8px) brightness(.65);
+    transform: scale(.985);
+    pointer-events: none;
+    transition: filter 240ms ease, transform 240ms ease;
+}
+
+.auth-team-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: rgba(3, 3, 5, .72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: auth-team-backdrop-in 220ms ease both;
+}
+
+.auth-team-modal {
+    position: relative;
+    width: min(100%, 660px);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 28px;
+    background:
+        radial-gradient(520px 220px at 50% -10%, rgba(255, 255, 255, .09), transparent 70%),
+        rgba(14, 14, 16, .92);
+    padding: 28px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .18),
+        0 34px 96px rgba(0, 0, 0, .75);
+    animation: auth-team-modal-in 320ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.auth-team-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.auth-team-head h2 {
+    margin: 4px 0 4px;
+    color: #fff;
+    font-size: 1.48rem;
+    font-weight: 500;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+}
+
+.auth-team-head p {
+    margin: 0;
+    color: rgba(255, 255, 255, .56);
+    font-size: .84rem;
+}
+
+.auth-team-close {
+    flex: none;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .72);
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.auth-team-close:hover {
+    border-color: rgba(255, 255, 255, .36);
+    background: rgba(255, 255, 255, .13);
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+.auth-team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.auth-team-card {
+    --member-glow-x: 50%;
+    --member-glow-y: 50%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 148px;
+    padding: 18px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+    animation: auth-team-card-in 420ms cubic-bezier(.16, 1, .3, 1) var(--card-delay, 0ms) both;
+    transition:
+        transform 220ms cubic-bezier(.22, 1, .36, 1),
+        border-color 220ms ease,
+        background 220ms ease,
+        box-shadow 240ms ease;
+}
+
+.auth-team-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, .08) 50%, transparent 80%);
+    transform: translateX(-120%);
+    pointer-events: none;
+    transition: transform 620ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.auth-team-card:hover::before {
+    transform: translateX(120%);
+}
+
+.auth-team-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        circle 140px at var(--member-glow-x) var(--member-glow-y),
+        rgba(255, 255, 255, .13),
+        transparent 72%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+}
+
+.auth-team-card-glow {
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+        circle 120px at var(--member-glow-x) var(--member-glow-y),
+        rgba(255, 255, 255, .92),
+        rgba(255, 255, 255, .28) 45%,
+        transparent 74%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+}
+
+.auth-team-card[data-glowing] {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, .26);
+    background: linear-gradient(145deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .035));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .2),
+        0 18px 42px -18px rgba(0, 0, 0, .85);
+}
+
+.auth-team-card[data-glowing]::after,
+.auth-team-card[data-glowing] > .auth-team-card-glow {
+    opacity: 1;
+}
+
+.auth-team-card > :not(.auth-team-card-glow) {
+    position: relative;
+    z-index: 1;
+}
+
+.auth-team-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.auth-team-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .04));
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+}
+
+.auth-team-index {
+    color: rgba(255, 255, 255, .34);
+    font-size: .74rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .08em;
+}
+
+.auth-team-card-body h3 {
+    margin: 0 0 10px;
+    color: #f4f4f5;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: -.015em;
+    line-height: 1.32;
+}
+
+.auth-team-nim {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 999px;
+    background: rgba(3, 3, 3, .45);
+}
+
+.auth-team-nim-label {
+    color: rgba(255, 255, 255, .44);
+    font-size: .66rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.auth-team-nim-value {
+    color: #e4e4e7;
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .03em;
+}
+
+@keyframes auth-team-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes auth-team-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes auth-team-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(.97);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .auth-team-modal {
+        padding: 20px;
+        border-radius: 22px;
+    }
+
+    .auth-team-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-team-card {
+        min-height: 122px;
+    }
+}
